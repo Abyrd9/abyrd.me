@@ -25,10 +25,37 @@ export const SideTabs = ({
 	onTab: (tab: SideTab) => void;
 	onClose: () => void;
 }) => (
-	<div className="flex h-10 shrink-0 items-center justify-between gap-1.5 max-md:px-3 md:-mt-10">
+	<div className="flex h-10 min-w-0 shrink-0 items-center justify-between gap-1.5 max-md:px-3 md:-mt-10">
 		<div
 			aria-label="Side panel"
 			className="flex min-w-0 flex-1 gap-1.5 overflow-x-auto pr-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden max-md:gap-1"
+			ref={(node) => {
+				if (!node) return;
+				const onWheel = (event: WheelEvent) => {
+					if (
+						event.ctrlKey ||
+						event.shiftKey ||
+						!event.cancelable ||
+						Math.abs(event.deltaX) >= Math.abs(event.deltaY) ||
+						node.scrollWidth <= node.clientWidth
+					)
+						return;
+
+					const unit =
+						event.deltaMode === WheelEvent.DOM_DELTA_LINE
+							? 16
+							: event.deltaMode === WheelEvent.DOM_DELTA_PAGE
+								? node.clientWidth
+								: 1;
+					const before = node.scrollLeft;
+					node.scrollLeft += event.deltaY * unit;
+					if (node.scrollLeft !== before) event.preventDefault();
+				};
+
+				// React's wheel listener is passive; only cancel wheel events we consume.
+				node.addEventListener("wheel", onWheel, { passive: false });
+				return () => node.removeEventListener("wheel", onWheel);
+			}}
 			role="tablist"
 		>
 			{sideTabs.map(({ id, label }) => (

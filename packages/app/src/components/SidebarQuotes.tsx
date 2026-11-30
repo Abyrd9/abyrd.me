@@ -13,6 +13,7 @@ type Quote = Awaited<ReturnType<typeof loadQuotes>>[number];
 export const SidebarQuotes = () => {
 	const [quotes, setQuotes] = useState<Quote[]>([]);
 	const [query, setQuery] = useState("");
+	const [expanded, setExpanded] = useState<Set<string>>(new Set());
 	const [loading, setLoading] = useState(true);
 	const [error, setError] = useState<string | null>(null);
 
@@ -34,25 +35,10 @@ export const SidebarQuotes = () => {
 		};
 	}, []);
 
+	const search = query.trim().toLowerCase();
 	const groups = useMemo(() => {
-		const search = query.trim().toLowerCase();
 		const sources = new Map<string, Quote[]>();
 		for (const quote of quotes) {
-			if (
-				search &&
-				![
-					quote.text,
-					quote.attribution,
-					quote.sourceTitle,
-					quote.sourceUrl,
-					quote.sourceNote,
-				]
-					.filter(Boolean)
-					.join(" ")
-					.toLowerCase()
-					.includes(search)
-			)
-				continue;
 			const key = quote.sourceUrl
 				? `url:${cleanSourceUrl(quote.sourceUrl)}`
 				: quote.sourceTitle
@@ -60,8 +46,41 @@ export const SidebarQuotes = () => {
 					: `by:${quote.attribution?.toLowerCase() ?? ""}`;
 			sources.set(key, [...(sources.get(key) ?? []), quote]);
 		}
-		return [...sources].map(([key, items]) => ({ key, items }));
-	}, [query, quotes]);
+		return [...sources]
+			.map(([key, items]) => {
+				const title = items.find((quote) => quote.sourceTitle)?.sourceTitle;
+				const author = items.find((quote) => quote.attribution)?.attribution;
+				const url = items.find((quote) => quote.sourceUrl)?.sourceUrl;
+				const hostname =
+					url && URL.canParse(url)
+						? new URL(url).hostname.replace(/^www\./, "")
+						: null;
+				const heading = title || hostname || author || "No source";
+				const matchesSource = [heading, author, url]
+					.filter(Boolean)
+					.join(" ")
+					.toLowerCase()
+					.includes(search);
+				const matches = search
+					? items.filter(
+							(quote) =>
+								matchesSource ||
+								[
+									quote.text,
+									quote.attribution,
+									quote.sourceTitle,
+									quote.sourceNote,
+								]
+									.filter(Boolean)
+									.join(" ")
+									.toLowerCase()
+									.includes(search),
+						)
+					: items;
+				return { key, items: matches, title, author, url, heading };
+			})
+			.filter(({ items }) => items.length > 0);
+	}, [search, quotes]);
 
 	return (
 		<section
@@ -90,24 +109,51 @@ export const SidebarQuotes = () => {
 					{quotes.length ? "No quotes match your search." : "No quotes yet."}
 				</p>
 			) : (
-				<div className="mt-4 grid gap-6">
-					{groups.map(({ key, items }) => {
-						const title = items.find((quote) => quote.sourceTitle)?.sourceTitle;
-						const author = items.find(
-							(quote) => quote.attribution,
-						)?.attribution;
-						const url = items.find((quote) => quote.sourceUrl)?.sourceUrl;
-						const hostname =
-							url && URL.canParse(url)
-								? new URL(url).hostname.replace(/^www\./, "")
-								: null;
-						const heading = title || hostname || author || "No source";
+				<div className="mt-4 grid">
+					{groups.map(({ key, items, title, author, url, heading }) => {
+						const open = Boolean(search) || expanded.has(key);
 						return (
-							<section aria-label={heading} className="grid gap-2" key={key}>
-								<header>
-									<h3 className="font-book text-base">{heading}</h3>
-									<p className="mt-1 flex flex-wrap gap-x-3 text-xs text-stone-500 dark:text-stone-400">
-										{author ? <span>{author}</span> : null}
+							<section
+								aria-label={heading}
+								className="border-b border-stone-200 py-2 dark:border-stone-700"
+								key={key}
+							>
+								<h3>
+									<button
+										aria-expanded={open}
+										className="flex w-full items-start gap-2 rounded-sm py-1 text-left focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-stone-500"
+										onClick={() =>
+											setExpanded((previous) => {
+												const next = new Set(previous);
+												if (next.has(key)) next.delete(key);
+												else next.add(key);
+												return next;
+											})
+										}
+										type="button"
+									>
+										<span
+											aria-hidden="true"
+											className="mt-0.5 text-xs text-stone-500"
+										>
+											{open ? "▾" : "▸"}
+										</span>
+										<span className="min-w-0 flex-1">
+											<span className="block font-book text-base leading-snug">
+												{heading}
+											</span>
+											<span className="mt-1 flex flex-wrap gap-x-3 text-xs text-stone-500 dark:text-stone-400">
+												{author ? <span>{author}</span> : null}
+												<span>
+													{items.length}{" "}
+													{items.length === 1 ? "quote" : "quotes"}
+												</span>
+											</span>
+										</span>
+									</button>
+								</h3>
+								{open ? (
+									<div className="mt-2 grid gap-2 pb-2">
 										{url ? (
 											<a
 												className="underline underline-offset-2"
@@ -118,45 +164,42 @@ export const SidebarQuotes = () => {
 												Open source
 											</a>
 										) : null}
-										<span>
-											{items.length} {items.length === 1 ? "quote" : "quotes"}
-										</span>
-									</p>
-								</header>
-								{items.map((quote) => (
-									<article
-										className="rounded-xl border border-stone-200 bg-white p-3 shadow-[0_1px_2px_rgba(0,0,0,0.05)] dark:border-stone-700 dark:bg-stone-900"
-										key={quote.id}
-									>
-										<blockquote className="whitespace-pre-wrap text-sm leading-relaxed">
-											{formatQuotation(quote.text)}
-										</blockquote>
-										{quote.attribution && quote.attribution !== author ? (
-											<p className="mt-2 text-xs text-stone-500 dark:text-stone-400">
-												— {quote.attribution}
-											</p>
-										) : null}
-										{quote.sourceNote ? (
-											<p className="mt-2 text-xs text-stone-500 dark:text-stone-400">
-												{quote.sourceNote}
-											</p>
-										) : null}
-										<div className="mt-3 flex flex-wrap gap-2">
-											<CopyButton
-												label="Copy quote"
-												text={formatQuotation(quote.text)}
-											/>
-											<CopyButton
-												label="Copy citation"
-												text={formatQuoteCitation({
-													attribution: quote.attribution ?? author ?? null,
-													sourceTitle: quote.sourceTitle ?? title ?? null,
-													sourceUrl: quote.sourceUrl,
-												})}
-											/>
-										</div>
-									</article>
-								))}
+										{items.map((quote) => (
+											<article
+												className="rounded-xl border border-stone-200 bg-white p-3 shadow-[0_1px_2px_rgba(0,0,0,0.05)] dark:border-stone-700 dark:bg-stone-900"
+												key={quote.id}
+											>
+												<blockquote className="whitespace-pre-wrap text-sm leading-relaxed">
+													{formatQuotation(quote.text)}
+												</blockquote>
+												{quote.attribution && quote.attribution !== author ? (
+													<p className="mt-2 text-xs text-stone-500 dark:text-stone-400">
+														— {quote.attribution}
+													</p>
+												) : null}
+												{quote.sourceNote ? (
+													<p className="mt-2 text-xs text-stone-500 dark:text-stone-400">
+														{quote.sourceNote}
+													</p>
+												) : null}
+												<div className="mt-3 flex flex-wrap gap-2">
+													<CopyButton
+														label="Copy quote"
+														text={formatQuotation(quote.text)}
+													/>
+													<CopyButton
+														label="Copy citation"
+														text={formatQuoteCitation({
+															attribution: quote.attribution ?? author ?? null,
+															sourceTitle: quote.sourceTitle ?? title ?? null,
+															sourceUrl: quote.sourceUrl,
+														})}
+													/>
+												</div>
+											</article>
+										))}
+									</div>
+								) : null}
 							</section>
 						);
 					})}
