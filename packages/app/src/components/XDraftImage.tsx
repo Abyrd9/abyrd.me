@@ -1,15 +1,13 @@
 import { useRef, useState } from "react";
-import { Button } from "#/components/primitives/button";
 import { uploadImage } from "#/components/upload-image";
+import { quietButton } from "#/components/XDraftEditor";
 
-/** One optional image for an X post. */
+/** Uploads one image for an X post. The post shows the preview itself. */
 export const XDraftImage = ({
-	imageUrl,
 	onImageUrl,
 	onUpload,
 }: {
-	imageUrl: string | null;
-	onImageUrl: (url: string | null) => void;
+	onImageUrl: (url: string) => void;
 	onUpload: (active: boolean) => void;
 }) => {
 	const input = useRef<HTMLInputElement>(null);
@@ -17,9 +15,7 @@ export const XDraftImage = ({
 	const [error, setError] = useState<string | null>(null);
 
 	return (
-		<div
-			className={`flex flex-wrap items-center gap-2 ${imageUrl ? "w-full" : ""}`}
-		>
+		<>
 			<input
 				accept="image/png,image/jpeg,image/webp,image/gif"
 				className="hidden"
@@ -46,38 +42,32 @@ export const XDraftImage = ({
 				ref={input}
 				type="file"
 			/>
-			{imageUrl ? (
-				<>
-					<img
-						alt="Post attachment preview"
-						className="max-h-48 w-full rounded-md object-contain object-left"
-						src={imageUrl}
-					/>
-					<a
-						className="inline-flex min-h-9 items-center rounded-md px-2 text-sm text-slate-700 underline underline-offset-2 focus-visible:outline-2"
-						download
-						href={imageUrl}
-					>
-						Download image
-					</a>
-					<Button onClick={() => onImageUrl(null)} type="button">
-						Remove image
-					</Button>
-				</>
-			) : (
-				<Button
-					disabled={busy}
-					onClick={() => input.current?.click()}
-					type="button"
+			<button
+				className={quietButton}
+				disabled={busy}
+				onClick={() => input.current?.click()}
+				type="button"
+			>
+				<svg
+					aria-hidden="true"
+					className="size-4"
+					fill="none"
+					stroke="currentColor"
+					strokeLinejoin="round"
+					strokeWidth="1.6"
+					viewBox="0 0 16 16"
 				>
-					{busy ? "Uploading…" : "Add image"}
-				</Button>
-			)}
+					<rect height="11" rx="1.5" width="12" x="2" y="2.5" />
+					<path d="m2.5 11 3.5-3.5 3 3 2-2 2.5 2.5" />
+					<circle cx="10.5" cy="5.5" r="1" />
+				</svg>
+				{busy ? "Uploading…" : "Image"}
+			</button>
 			{error && (
 				<span className="text-sm text-red-700 dark:text-red-300" role="alert">
 					{error}
 				</span>
 			)}
-		</div>
+		</>
 	);
 };

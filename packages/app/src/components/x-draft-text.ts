@@ -19,6 +19,12 @@ const nodeText = (node: LexicalNode): string => {
 	return node.getTextContent();
 };
 
+export const POST_LIMIT = 280;
+
+/** Length as X counts it, roughly: every link costs 23 characters. */
+export const postLength = (text: string) =>
+	[...text.replace(/https?:\/\/[^\s)]+/gi, "x".repeat(23))].length;
+
 export const $postText = () =>
 	$getRoot().getChildren().map(nodeText).join("\n").trim();
 

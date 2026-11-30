@@ -3,9 +3,13 @@ import { useContext, useEffect, useMemo, useState } from "react";
 import { CopyButton } from "#/components/CopyButton";
 import { KindleDraftContext } from "#/components/KindleDraftContext";
 import { Button } from "#/components/primitives/button";
-import { XDraftEditor } from "#/components/XDraftEditor";
+import { quietButton, XDraftEditor } from "#/components/XDraftEditor";
 import { XDraftImage } from "#/components/XDraftImage";
-import { readPostText } from "#/components/x-draft-text";
+import {
+	POST_LIMIT,
+	postLength,
+	readPostText,
+} from "#/components/x-draft-text";
 import {
 	createXDraft,
 	deleteXDraft,
@@ -226,10 +230,10 @@ function XDraftsPage() {
 						)}
 					</aside>
 					<div className="min-w-0" key={draft.id}>
-						<div className="mx-auto max-w-xl py-6 md:px-6" inert={busy}>
+						<div className="mx-auto max-w-xl pt-7 pb-6 md:px-8" inert={busy}>
 							<input
 								aria-label="Draft title"
-								className="font-book w-full rounded-md border border-transparent bg-transparent p-1 text-center text-2xl! text-slate-950 hover:border-slate-300 focus-visible:outline-slate-500 sm:text-3xl!"
+								className="font-book w-full rounded-sm bg-transparent text-3xl! text-slate-950 outline-none placeholder:text-slate-400 focus-visible:outline-1 focus-visible:outline-offset-4 focus-visible:outline-slate-300"
 								maxLength={300}
 								onChange={(event) => {
 									const title = event.target.value;
@@ -245,14 +249,17 @@ function XDraftsPage() {
 								placeholder="Untitled draft"
 								value={draft.title}
 							/>
-							<p className="mb-5 text-center text-sm text-slate-500">
+							<p className="mt-1.5 text-sm text-slate-500">
 								{draft.posts.length === 1
 									? "Single post"
-									: `${draft.posts.length}-post thread`}
+									: `Thread · ${draft.posts.length} posts`}
 							</p>
-							<ol className="space-y-3">
+							<ol className="mt-8">
 								{draft.posts.map((post, index) => {
 									const number = index + 1;
+									const isThread = draft.posts.length > 1;
+									const length = postLength(postTexts[index]);
+									const isTooLong = length > POST_LIMIT;
 									const edit = (
 										changes: Partial<Pick<typeof post, "content" | "imageUrl">>,
 									) =>
@@ -279,85 +286,137 @@ function XDraftsPage() {
 
 									return (
 										<li
-											className="space-y-2 rounded-lg border border-slate-200 bg-white p-3 text-slate-950 sm:p-4"
+											className="group/post grid grid-cols-[1.75rem_minmax(0,1fr)] gap-x-3 sm:gap-x-4"
 											key={post.id}
 										>
-											<div className="flex items-center justify-between">
-												<span
-													className="text-sm font-medium text-slate-500 tabular-nums"
-													aria-hidden="true"
-												>
-													{String(number).padStart(2, "0")}
+											{/* The numbered marker and rail draw the thread. */}
+											<div
+												aria-hidden="true"
+												className="flex flex-col items-center"
+											>
+												<span className="grid size-7 shrink-0 place-items-center rounded-full border border-slate-300 text-xs font-medium text-slate-600 tabular-nums transition-[border-color,box-shadow] duration-150 group-focus-within/post:border-current group-focus-within/post:shadow-[0_0_0_1px_currentColor]">
+													{number}
 												</span>
-												<div className="flex gap-1">
-													<Button
-														aria-label={`Move post ${number} earlier`}
-														disabled={!index || busy}
-														onClick={() => move(-1)}
-														type="button"
-													>
-														↑
-													</Button>
-													<Button
-														aria-label={`Move post ${number} later`}
-														disabled={number === draft.posts.length || busy}
-														onClick={() => move(1)}
-														type="button"
-													>
-														↓
-													</Button>
-													{draft.posts.length > 1 && (
-														<Button
-															aria-label={`Delete post ${number}`}
-															disabled={uploads > 0 || busy}
-															onClick={() => {
-																if (
-																	(!post.content && !post.imageUrl) ||
-																	window.confirm(`Delete post ${number}?`)
-																)
-																	setDraft({
-																		...draft,
-																		posts: draft.posts.filter(
-																			({ id }) => id !== post.id,
-																		),
-																	});
-															}}
-															type="button"
-														>
-															×
-														</Button>
-													)}
-												</div>
+												<span className="mt-1.5 w-px flex-1 bg-slate-200 dark:bg-white/15" />
 											</div>
-											<XDraftEditor
-												actions={
-													<XDraftImage
-														imageUrl={post.imageUrl}
-														onImageUrl={(imageUrl) => edit({ imageUrl })}
-														onUpload={(active) =>
-															setUploads((count) => count + (active ? 1 : -1))
-														}
-													/>
-												}
-												autoFocus={focusId === post.id}
-												initialContent={post.content}
-												number={number}
-												onChange={(content) => edit({ content })}
-											/>
-											{draft.posts.length > 1 && (
-												<div className="flex justify-end">
-													<CopyButton
-														label="Copy post"
-														text={postTexts[index]}
-													/>
-												</div>
-											)}
+											<div className="min-w-0 space-y-3 pt-0.5 pb-8">
+												<XDraftEditor
+													actions={
+														!post.imageUrl && (
+															<XDraftImage
+																onImageUrl={(imageUrl) => edit({ imageUrl })}
+																onUpload={(active) =>
+																	setUploads(
+																		(count) => count + (active ? 1 : -1),
+																	)
+																}
+															/>
+														)
+													}
+													attachment={
+														post.imageUrl && (
+															<figure className="w-fit max-w-full overflow-hidden rounded-lg border border-slate-200">
+																<img
+																	alt={`Attached to post ${number}`}
+																	className="max-h-72 max-w-full object-contain"
+																	src={post.imageUrl}
+																/>
+																<figcaption className="flex gap-1 border-t border-slate-200 p-1">
+																	<a
+																		className={quietButton}
+																		download
+																		href={post.imageUrl}
+																	>
+																		Download
+																	</a>
+																	<button
+																		className={quietButton}
+																		onClick={() => edit({ imageUrl: null })}
+																		type="button"
+																	>
+																		Remove
+																	</button>
+																</figcaption>
+															</figure>
+														)
+													}
+													autoFocus={focusId === post.id}
+													initialContent={post.content}
+													meta={
+														<>
+															<span
+																className={`px-1 text-xs tabular-nums ${isTooLong ? "font-medium text-red-700 dark:text-red-300" : length > POST_LIMIT - 20 ? "text-amber-700 dark:text-amber-300" : "text-slate-500"}`}
+																title="Links count as 23 characters on X"
+															>
+																{isTooLong
+																	? `${length - POST_LIMIT} over`
+																	: `${length}/${POST_LIMIT}`}
+															</span>
+															{isThread && (
+																<>
+																	<CopyButton
+																		className="min-h-8! bg-transparent! px-2! hover:bg-slate-100! dark:hover:bg-white/10!"
+																		label="Copy"
+																		text={postTexts[index]}
+																	/>
+																	<span
+																		aria-hidden="true"
+																		className="mx-0.5 h-4 w-px bg-slate-200 dark:bg-white/15"
+																	/>
+																	<button
+																		aria-label={`Move post ${number} earlier`}
+																		className={`${quietButton} px-1.5`}
+																		disabled={!index || busy}
+																		onClick={() => move(-1)}
+																		type="button"
+																	>
+																		↑
+																	</button>
+																	<button
+																		aria-label={`Move post ${number} later`}
+																		className={`${quietButton} px-1.5`}
+																		disabled={
+																			number === draft.posts.length || busy
+																		}
+																		onClick={() => move(1)}
+																		type="button"
+																	>
+																		↓
+																	</button>
+																	<button
+																		aria-label={`Delete post ${number}`}
+																		className={`${quietButton} px-1.5 hover:text-red-700 dark:hover:text-red-300`}
+																		disabled={uploads > 0 || busy}
+																		onClick={() => {
+																			if (
+																				(!post.content && !post.imageUrl) ||
+																				window.confirm(`Delete post ${number}?`)
+																			)
+																				setDraft({
+																					...draft,
+																					posts: draft.posts.filter(
+																						({ id }) => id !== post.id,
+																					),
+																				});
+																		}}
+																		type="button"
+																	>
+																		×
+																	</button>
+																</>
+															)}
+														</>
+													}
+													number={number}
+													onChange={(content) => edit({ content })}
+												/>
+											</div>
 										</li>
 									);
 								})}
 							</ol>
-							<Button
-								className="mt-3"
+							<button
+								className="group/add grid w-full grid-cols-[1.75rem_minmax(0,1fr)] items-center gap-x-3 rounded-md text-left text-sm text-slate-500 transition-colors hover:text-slate-950 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-slate-500 disabled:opacity-40 sm:gap-x-4"
 								disabled={draft.posts.length >= 100 || busy}
 								onClick={() => {
 									const id = crypto.randomUUID();
@@ -372,12 +431,18 @@ function XDraftsPage() {
 								}}
 								type="button"
 							>
-								+ Add post
-							</Button>
+								<span
+									aria-hidden="true"
+									className="grid size-7 place-items-center rounded-full border border-dashed border-slate-300 transition-colors group-hover/add:border-slate-500"
+								>
+									+
+								</span>
+								{draft.posts.length === 1 ? "Turn into a thread" : "Add post"}
+							</button>
 						</div>
-						<footer className="flex flex-wrap items-center justify-between gap-2 border-t border-slate-200 bg-white py-3 sm:sticky sm:bottom-0 sm:z-10 md:px-6">
-							<div className="flex flex-wrap items-center gap-x-2">
-								<span className="text-sm text-slate-500" role="status">
+						<footer className="flex flex-wrap items-center justify-between gap-x-3 gap-y-2 border-t border-slate-200 bg-[#fff] py-3 sm:sticky sm:bottom-0 sm:z-10 md:px-8 dark:bg-[#0a0a0a]">
+							<div className="flex flex-wrap items-center gap-x-1">
+								<span className="pr-1 text-sm text-slate-500" role="status">
 									{saveError === "conflict"
 										? "Changed in another tab. Copy your edits before reloading."
 										: saveError
@@ -389,13 +454,17 @@ function XDraftsPage() {
 													: "Saved"}
 								</span>
 								{saveError === "failed" && (
-									<Button onClick={() => setSaveError(undefined)} type="button">
+									<button
+										className={quietButton}
+										onClick={() => setSaveError(undefined)}
+										type="button"
+									>
 										Retry
-									</Button>
+									</button>
 								)}
 								{!dirty && (
 									<button
-										className="min-h-9 px-1 text-sm text-slate-600 underline underline-offset-2 disabled:opacity-50"
+										className={`${quietButton} hover:text-red-700 dark:hover:text-red-300`}
 										disabled={!canSwitch}
 										onClick={remove}
 										type="button"
@@ -405,17 +474,9 @@ function XDraftsPage() {
 								)}
 							</div>
 							<div className="flex flex-wrap items-center gap-2">
-								<CopyButton
-									label={draft.posts.length === 1 ? "Copy post" : "Copy thread"}
-									text={postTexts.filter(Boolean).join("\n\n")}
-								/>
 								<Button
 									aria-pressed={draft.status === "ready"}
-									className={
-										draft.status === "ready"
-											? "text-amber-700! dark:text-amber-300!"
-											: undefined
-									}
+									className="gap-2"
 									disabled={busy}
 									onClick={() =>
 										setDraft({
@@ -425,8 +486,17 @@ function XDraftsPage() {
 									}
 									type="button"
 								>
+									<span
+										aria-hidden="true"
+										className={`size-2 rounded-full ${draft.status === "ready" ? "bg-amber-500" : "border border-slate-400"}`}
+									/>
 									{draft.status === "ready" ? "Ready to post" : "Mark ready"}
 								</Button>
+								<CopyButton
+									className="bg-slate-900! text-white! hover:bg-slate-700! dark:bg-slate-100! dark:text-slate-950! dark:hover:bg-white!"
+									label={draft.posts.length === 1 ? "Copy post" : "Copy thread"}
+									text={postTexts.filter(Boolean).join("\n\n")}
+								/>
 							</div>
 						</footer>
 					</div>

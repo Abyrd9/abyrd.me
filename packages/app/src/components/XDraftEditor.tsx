@@ -23,21 +23,31 @@ import {
 	type RangeSelection,
 } from "lexical";
 import { type ReactNode, useEffect, useRef, useState } from "react";
-import { Button } from "#/components/primitives/button";
 import { isPostLink } from "#/components/x-draft-text";
+
+/** Low-emphasis text button for the composer's secondary controls. */
+export const quietButton =
+	"inline-flex min-h-8 items-center gap-1.5 rounded-md px-2 text-sm text-slate-600 transition-colors hover:bg-slate-100 hover:text-slate-950 focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-slate-500 disabled:pointer-events-none disabled:opacity-35 dark:hover:bg-white/10";
 
 export const XDraftEditor = ({
 	initialContent,
 	number,
 	autoFocus,
 	onChange,
+	attachment,
 	actions,
+	meta,
 }: {
 	initialContent: string | null;
 	number: number;
 	autoFocus: boolean;
 	onChange: (content: string) => void;
-	actions: ReactNode;
+	/** Shown under the text, such as an attached image. */
+	attachment?: ReactNode;
+	/** Extra controls after "Link" in the post's toolbar. */
+	actions?: ReactNode;
+	/** Right-aligned details in the toolbar, such as the character count. */
+	meta?: ReactNode;
 }) => {
 	const [extension] = useState(() =>
 		defineExtension({
@@ -58,21 +68,23 @@ export const XDraftEditor = ({
 					contentEditable={
 						<ContentEditable
 							aria-label={`Post ${number} text`}
-							className="min-h-12 rounded wrap-anywhere outline-none focus-visible:ring-2 focus-visible:ring-slate-500"
+							className="min-h-14 text-[15px] leading-7 whitespace-pre-wrap wrap-anywhere text-slate-950 outline-none"
 							spellCheck
 						/>
 					}
 					placeholder={
-						<p className="pointer-events-none absolute inset-0 text-slate-500">
-							What do you want to say?
+						<p className="pointer-events-none absolute inset-0 text-[15px] leading-7 text-slate-500">
+							{number === 1 ? "What do you want to say?" : "Keep going…"}
 						</p>
 					}
 					ErrorBoundary={LexicalErrorBoundary}
 				/>
 			</div>
-			<div className="flex flex-wrap items-start gap-2">
-				{actions}
+			{attachment}
+			<div className="-ml-2 flex flex-wrap items-center gap-x-1 gap-y-2">
 				<XDraftLink />
+				{actions}
+				{meta && <div className="ml-auto flex items-center gap-1">{meta}</div>}
 			</div>
 			{autoFocus && <AutoFocusPlugin />}
 			<HistoryPlugin />
@@ -103,7 +115,8 @@ const XDraftLink = () => {
 
 	if (url === null)
 		return (
-			<Button
+			<button
+				className={quietButton}
 				onMouseDown={(event) => event.preventDefault()}
 				onClick={() => {
 					selection.current = editor.getEditorState().read(() => {
@@ -114,13 +127,14 @@ const XDraftLink = () => {
 				}}
 				type="button"
 			>
-				Add link
-			</Button>
+				<LinkIcon />
+				Link
+			</button>
 		);
 
 	return (
 		<form
-			className="flex w-full flex-wrap items-center gap-2"
+			className="ml-2 flex w-full flex-wrap items-center gap-1"
 			onKeyDown={(event) => {
 				if (event.key !== "Escape") return;
 				event.preventDefault();
@@ -149,17 +163,22 @@ const XDraftLink = () => {
 		>
 			<input
 				aria-label="Link address"
-				className="min-h-9 min-w-0 flex-1 rounded-md border border-slate-300 px-2 placeholder:text-slate-500"
+				className="min-h-8 min-w-0 flex-1 border-b border-slate-300 bg-transparent text-sm! text-slate-950 outline-none placeholder:text-slate-500 focus:border-slate-700"
 				onChange={(event) => setUrl(event.target.value)}
-				placeholder="https://example.com"
+				placeholder="Paste a link, then press Enter"
 				ref={field}
 				type="url"
 				value={url}
 			/>
-			<Button disabled={!isPostLink(url.trim())} type="submit">
+			<button
+				className={`${quietButton} font-medium text-slate-950`}
+				disabled={!isPostLink(url.trim())}
+				type="submit"
+			>
 				Add
-			</Button>
-			<Button
+			</button>
+			<button
+				className={quietButton}
 				onClick={() => {
 					setUrl(null);
 					editor.focus();
@@ -167,7 +186,21 @@ const XDraftLink = () => {
 				type="button"
 			>
 				Cancel
-			</Button>
+			</button>
 		</form>
 	);
 };
+
+const LinkIcon = () => (
+	<svg
+		aria-hidden="true"
+		className="size-4"
+		fill="none"
+		stroke="currentColor"
+		strokeLinecap="round"
+		strokeWidth="1.6"
+		viewBox="0 0 16 16"
+	>
+		<path d="M6.5 9.5 9.5 6.5M7 4.5l1-1a2.83 2.83 0 0 1 4 4l-1 1M9 11.5l-1 1a2.83 2.83 0 0 1-4-4l1-1" />
+	</svg>
+);
