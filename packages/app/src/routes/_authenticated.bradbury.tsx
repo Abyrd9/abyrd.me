@@ -29,6 +29,8 @@ const Bradbury = () => {
 						<a
 							className="group flex items-center justify-between gap-4 py-4 no-underline focus-visible:outline-2 focus-visible:outline-offset-2"
 							href={url}
+							rel="noopener"
+							target="_blank"
 						>
 							<span>
 								<span className="block text-sm text-slate-600">{kind}</span>
@@ -42,6 +44,7 @@ const Bradbury = () => {
 							<span aria-hidden="true" className="text-slate-600">
 								↗
 							</span>
+							<span className="sr-only"> (opens in a new tab)</span>
 						</a>
 					</li>
 				))}
