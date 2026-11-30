@@ -547,14 +547,8 @@ function WritingEditor() {
 			// each scroll in their own area.
 			className="h-dvh overflow-hidden bg-stone-100 dark:bg-[#0a0a0a]"
 			style={{
-				["--side" as string]:
-					tab === "guides"
-						? "min(44vw, 40rem)"
-						: tab === "dictionary" || tab === "kindle" || tab === "quotes"
-							? "min(40vw, 36rem)"
-							: openNoteId !== null
-								? "min(46vw, 44rem)"
-								: "min(30vw, 23rem)",
+				// One width for every side tab, so switching doesn't resize the panel.
+				["--side" as string]: "min(44vw, 40rem)",
 			}}
 		>
 			<header
