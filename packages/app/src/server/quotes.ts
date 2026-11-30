@@ -1,4 +1,4 @@
-import { desc, eq } from "drizzle-orm";
+import { desc, eq, max } from "drizzle-orm";
 import { z } from "zod";
 import { quotes } from "./database/schema";
 import type { AppDatabaseClient } from "./database/service";
@@ -21,6 +21,7 @@ export const quoteFieldsSchema = z.object({
 		.max(2_048)
 		.refine(isHttpUrl, "Enter a valid web address."),
 	sourceNote: z.string().trim().max(2_000),
+	sourceOrder: z.number().int().min(0).optional(),
 });
 
 export const quoteInput = (data: z.infer<typeof quoteFieldsSchema>) => ({
@@ -29,6 +30,7 @@ export const quoteInput = (data: z.infer<typeof quoteFieldsSchema>) => ({
 	sourceTitle: data.sourceTitle || null,
 	sourceUrl: data.sourceUrl || null,
 	sourceNote: data.sourceNote || null,
+	sourceOrder: data.sourceOrder,
 });
 
 export type QuoteInput = {
@@ -37,6 +39,7 @@ export type QuoteInput = {
 	readonly sourceTitle?: string | null;
 	readonly sourceUrl?: string | null;
 	readonly sourceNote?: string | null;
+	readonly sourceOrder?: number | null;
 	readonly createdAt?: number;
 	readonly updatedAt?: number;
 };
@@ -50,6 +53,7 @@ export function loadQuotes(db: AppDatabaseClient) {
 			sourceTitle: quotes.sourceTitle,
 			sourceUrl: quotes.sourceUrl,
 			sourceNote: quotes.sourceNote,
+			sourceOrder: quotes.sourceOrder,
 			createdAt: quotes.createdAt,
 			updatedAt: quotes.updatedAt,
 		})
@@ -60,6 +64,7 @@ export function loadQuotes(db: AppDatabaseClient) {
 
 export function createQuote(db: AppDatabaseClient, input: QuoteInput) {
 	const now = input.createdAt ?? Date.now();
+	const sourceOrder = input.sourceOrder ?? nextSourceOrder(db, input);
 
 	return db
 		.insert(quotes)
@@ -69,6 +74,7 @@ export function createQuote(db: AppDatabaseClient, input: QuoteInput) {
 			sourceTitle: input.sourceTitle ?? null,
 			sourceUrl: input.sourceUrl ?? null,
 			sourceNote: input.sourceNote ?? null,
+			sourceOrder,
 			createdAt: now,
 			updatedAt: input.updatedAt ?? now,
 		})
@@ -89,11 +95,34 @@ export function updateQuote(
 			sourceTitle: input.sourceTitle ?? null,
 			sourceUrl: input.sourceUrl ?? null,
 			sourceNote: input.sourceNote ?? null,
+			...(input.sourceOrder === undefined
+				? {}
+				: { sourceOrder: input.sourceOrder }),
 			updatedAt: input.updatedAt ?? Date.now(),
 		})
 		.where(eq(quotes.id, id))
 		.returning()
 		.get();
+}
+
+/** The next source-order number for a new quote in the same source group. */
+function nextSourceOrder(db: AppDatabaseClient, input: QuoteInput) {
+	const scope = input.sourceUrl
+		? eq(quotes.sourceUrl, input.sourceUrl)
+		: input.sourceTitle
+			? eq(quotes.sourceTitle, input.sourceTitle)
+			: undefined;
+	const last = scope
+		? db
+				.select({ order: max(quotes.sourceOrder) })
+				.from(quotes)
+				.where(scope)
+				.get()
+		: db
+				.select({ order: max(quotes.sourceOrder) })
+				.from(quotes)
+				.get();
+	return (last?.order ?? 0) + 1;
 }
 
 export function deleteQuote(db: AppDatabaseClient, id: number) {

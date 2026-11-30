@@ -76,6 +76,8 @@ export const quotes = sqliteTable(
 		sourceTitle: text("source_title"),
 		sourceUrl: text("source_url"),
 		sourceNote: text("source_note"),
+		/** Where the quote sits in its source, so groups read in essay order. */
+		sourceOrder: integer("source_order"),
 		createdAt: integer("created_at").notNull(),
 		updatedAt: integer("updated_at").notNull(),
 	},

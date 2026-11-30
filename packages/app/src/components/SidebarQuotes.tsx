@@ -6,6 +6,7 @@ import {
 	formatQuotation,
 	formatQuoteCitation,
 } from "#/components/citation";
+import { compareSourceOrder } from "#/components/quote-order";
 import { loadQuotes } from "#/server/quotes-functions";
 
 type Quote = Awaited<ReturnType<typeof loadQuotes>>[number];
@@ -77,7 +78,14 @@ export const SidebarQuotes = () => {
 									.includes(search),
 						)
 					: items;
-				return { key, items: matches, title, author, url, heading };
+				return {
+					key,
+					items: [...matches].sort(compareSourceOrder),
+					title,
+					author,
+					url,
+					heading,
+				};
 			})
 			.filter(({ items }) => items.length > 0);
 	}, [search, quotes]);

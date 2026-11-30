@@ -181,10 +181,12 @@ const checkQuoteAndParityTools = async (client: AppDatabaseClient) => {
 	const edited = await call("save_quote", {
 		id: created.value.id,
 		sourceUrl: "https://www.econlib.org/library/Essays/hykKnw.html",
+		sourceOrder: 2,
 	});
 	expect(edited.value).toMatchObject({
 		text: "Knowledge of time and place.",
 		attribution: "F. A. Hayek",
+		sourceOrder: 2,
 	});
 	expect((await call("list_quotes", {})).value[0].citation).toBe(
 		"F. A. Hayek, “The Use of Knowledge in Society,” https://www.econlib.org/library/Essays/hykKnw.html.",

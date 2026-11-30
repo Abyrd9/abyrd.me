@@ -11,6 +11,7 @@ import {
 import { Button } from "#/components/primitives/button";
 import { Field } from "#/components/primitives/field";
 import { Form } from "#/components/primitives/form";
+import { compareSourceOrder } from "#/components/quote-order";
 import {
 	createQuote,
 	deleteQuote,
@@ -106,7 +107,8 @@ function QuotesLibrary() {
 	}, [query, quotes]);
 
 	// Quotes from the same page belong together even if their titles differ, so
-	// the link is the strongest grouping key. Groups keep newest-first order.
+	// the link is the strongest grouping key. Inside a group, quotes follow the
+	// order they appear in their source.
 	const sourceGroups = useMemo(() => {
 		const groups = new Map<string, Quote[]>();
 		for (const quote of filteredQuotes) {
@@ -117,7 +119,10 @@ function QuotesLibrary() {
 					: `by:${quote.attribution?.toLowerCase() ?? ""}`;
 			groups.set(key, [...(groups.get(key) ?? []), quote]);
 		}
-		return [...groups].map(([key, items]) => ({ key, items }));
+		return [...groups].map(([key, items]) => ({
+			key,
+			items: [...items].sort(compareSourceOrder),
+		}));
 	}, [filteredQuotes]);
 
 	function startAdding() {

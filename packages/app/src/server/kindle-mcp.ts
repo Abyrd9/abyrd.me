@@ -162,7 +162,7 @@ export async function handleKindleMcp(request: Request) {
 		"save_quote",
 		{
 			description:
-				"Add a quote, or edit one by passing its id. When editing, only the fields you pass change; pass an empty string to clear a field. attribution is the author, sourceTitle the book or article, sourceUrl an http(s) link, and sourceNote any context. Quotes that share a sourceUrl are grouped together in the app.",
+				"Add a quote, or edit one by passing its id. When editing, only the fields you pass change; pass an empty string to clear a field. attribution is the author, sourceTitle the book or article, sourceUrl an http(s) link, sourceNote any context, and sourceOrder where the quote sits in its source. Quotes that share a sourceUrl are grouped together in the app.",
 			annotations: { readOnlyHint: false },
 			inputSchema: z.object({
 				id: z.number().int().positive().optional(),
@@ -171,6 +171,7 @@ export async function handleKindleMcp(request: Request) {
 				sourceTitle: z.string().optional(),
 				sourceUrl: z.string().optional(),
 				sourceNote: z.string().optional(),
+				sourceOrder: z.number().int().min(0).optional(),
 			}),
 		},
 		({ id, ...changes }) => {
@@ -186,6 +187,7 @@ export async function handleKindleMcp(request: Request) {
 				sourceTitle: changes.sourceTitle ?? existing?.sourceTitle ?? "",
 				sourceUrl: changes.sourceUrl ?? existing?.sourceUrl ?? "",
 				sourceNote: changes.sourceNote ?? existing?.sourceNote ?? "",
+				sourceOrder: changes.sourceOrder ?? existing?.sourceOrder ?? undefined,
 			});
 			if (!fields.success)
 				return {
