@@ -49,6 +49,7 @@ export const XDraftEditor = ({
 			$initialEditorState: initialContent ?? undefined,
 		}),
 	);
+	const lastContent = useRef(initialContent);
 
 	return (
 		<LexicalExtensionComposer contentEditable={null} extension={extension}>
@@ -78,8 +79,12 @@ export const XDraftEditor = ({
 			<LinkPlugin validateUrl={isPostLink} />
 			<OnChangePlugin
 				ignoreSelectionChange
-				ignoreHistoryMergeTagChange={false}
-				onChange={(state) => onChange(JSON.stringify(state.toJSON()))}
+				onChange={(state) => {
+					const content = JSON.stringify(state.toJSON());
+					if (content === lastContent.current) return;
+					lastContent.current = content;
+					onChange(content);
+				}}
 			/>
 		</LexicalExtensionComposer>
 	);
