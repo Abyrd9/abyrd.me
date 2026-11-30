@@ -30,7 +30,7 @@ function Home() {
 					to="/writing"
 				/>
 				<AppCard
-					description="Read one short story, one essay, and one poem each day."
+					description="Read one short story, one essay, one poem, and a short Bible passage each day."
 					label="Bradbury Challenge"
 					to="/bradbury"
 				/>

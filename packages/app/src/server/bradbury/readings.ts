@@ -277,6 +277,37 @@ const poems: Reading[] = [
 	],
 ];
 
+const biblePassages = [
+	["The Lord is my shepherd", "Psalm 23"],
+	["The good Samaritan", "Luke 10:25-37"],
+	["A time for everything", "Ecclesiastes 3:1-13"],
+	["Salt and light", "Matthew 5:13-16"],
+	["Ruth stays with Naomi", "Ruth 1:6-18"],
+	["Faith, hope, and love", "1 Corinthians 13"],
+	["A still small voice", "1 Kings 19:9-18"],
+	["Jesus calms the storm", "Mark 4:35-41"],
+	["Help from the Lord", "Psalm 121"],
+	["The lost son comes home", "Luke 15:11-32"],
+	["A heart that listens", "1 Kings 3:5-15"],
+	["Do not worry", "Matthew 6:25-34"],
+	["The reluctant prophet", "Jonah 1"],
+	["The fruit of the Spirit", "Galatians 5:16-26"],
+	["The Lord is my light", "Psalm 27"],
+	["On the road to Emmaus", "Luke 24:13-35"],
+	["Manna in the wilderness", "Exodus 16:11-21"],
+	["The word became flesh", "John 1:1-18"],
+	["The heavens declare", "Psalm 19"],
+	["The Beatitudes", "Matthew 5:1-12"],
+	["Justice, mercy, and humility", "Micah 6:6-8"],
+	["A more excellent way to live", "Colossians 3:12-17"],
+	["The potter and the clay", "Jeremiah 18:1-10"],
+	["The house on the rock", "Matthew 7:24-29"],
+	["Renewed strength", "Isaiah 40:25-31"],
+	["Peace in anxious times", "Philippians 4:4-9"],
+	["God knows me", "Psalm 139:1-18"],
+	["Making all things new", "Revelation 21:1-7"],
+];
+
 const shelves = [
 	{ kind: "Short story", readings: stories },
 	{ kind: "Essay", readings: essays },
@@ -293,12 +324,23 @@ const calendar = new Intl.DateTimeFormat("en-CA", {
 export function getBradburyEdition(now: Date) {
 	const date = calendar.format(now);
 	const day = Date.parse(`${date}T00:00:00Z`) / 86_400_000;
+	const indexFor = (length: number) => ((day % length) + length) % length;
 
 	const readings = shelves.map(({ kind, readings }) => {
-		const index = ((day % readings.length) + readings.length) % readings.length;
-		const [title, author, page] = readings[index];
+		const [title, author, page] = readings[indexFor(readings.length)];
 		const url = new URL(`/wiki/${page}`, "https://en.wikisource.org").href;
-		return { kind, title, author, url };
+		return { kind, title, details: `${author} · Wikisource`, url };
+	});
+
+	const [title, reference] = biblePassages[indexFor(biblePassages.length)];
+	const passage = new URL("https://www.biblegateway.com/passage/");
+	passage.searchParams.set("search", reference);
+	passage.searchParams.set("version", "WEB");
+	readings.push({
+		kind: "Bible reading",
+		title,
+		details: `${reference} · World English Bible · Under 5 min`,
+		url: passage.href,
 	});
 
 	return { date, readings };

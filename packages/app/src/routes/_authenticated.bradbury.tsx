@@ -15,7 +15,8 @@ const Bradbury = () => {
 					Bradbury Challenge
 				</h1>
 				<p className="mt-4 text-slate-600">
-					One short story, one essay, and one poem. All free to read.
+					One short story, one essay, one poem, and a short Bible passage. All
+					free to read.
 				</p>
 			</header>
 
@@ -23,7 +24,7 @@ const Bradbury = () => {
 				<time dateTime={date}>{label}</time>
 			</h2>
 			<ul className="mt-3 divide-y divide-slate-200 border-y border-slate-200">
-				{readings.map(({ kind, title, author, url }) => (
+				{readings.map(({ kind, title, details, url }) => (
 					<li key={kind}>
 						<a
 							className="group flex items-center justify-between gap-4 py-4 no-underline focus-visible:outline-2 focus-visible:outline-offset-2"
@@ -35,7 +36,7 @@ const Bradbury = () => {
 									{title}
 								</span>
 								<span className="mt-1 block text-sm text-slate-600">
-									{author} · Wikisource
+									{details}
 								</span>
 							</span>
 							<span aria-hidden="true" className="text-slate-600">
