@@ -20,6 +20,7 @@ import { Route as AuthenticatedKindleRouteImport } from './routes/_authenticated
 import { Route as AuthenticatedMediaRouteImport } from './routes/_authenticated.media'
 import { Route as AuthenticatedQuotesRouteImport } from './routes/_authenticated.quotes'
 import { Route as AuthenticatedWritingRouteImport } from './routes/_authenticated.writing'
+import { Route as AuthenticatedXDraftsRouteImport } from './routes/_authenticated.x-drafts'
 import { Route as ApiMcpRouteImport } from './routes/api.mcp'
 import { Route as ApiWritingImagesRouteImport } from './routes/api.writing-images'
 import { Route as AuthenticatedKindleIndexRouteImport } from './routes/_authenticated.kindle.index'
@@ -83,6 +84,11 @@ const AuthenticatedWritingRoute = AuthenticatedWritingRouteImport.update({
   path: '/writing',
   getParentRoute: () => AuthenticatedRoute,
 } as any)
+const AuthenticatedXDraftsRoute = AuthenticatedXDraftsRouteImport.update({
+  id: '/x-drafts',
+  path: '/x-drafts',
+  getParentRoute: () => AuthenticatedRoute,
+} as any)
 const ApiMcpRoute = ApiMcpRouteImport.update({
   id: '/api/mcp',
   path: '/api/mcp',
@@ -144,6 +150,7 @@ export interface FileRoutesByFullPath {
   '/media': typeof AuthenticatedMediaRoute
   '/quotes': typeof AuthenticatedQuotesRoute
   '/writing': typeof AuthenticatedWritingRoute
+  '/x-drafts': typeof AuthenticatedXDraftsRoute
   '/api/mcp': typeof ApiMcpRoute
   '/api/writing-images': typeof ApiWritingImagesRouteWithChildren
   '/kindle/archived': typeof AuthenticatedKindleArchivedRoute
@@ -163,6 +170,7 @@ export interface FileRoutesByTo {
   '/media': typeof AuthenticatedMediaRoute
   '/quotes': typeof AuthenticatedQuotesRoute
   '/writing': typeof AuthenticatedWritingRoute
+  '/x-drafts': typeof AuthenticatedXDraftsRoute
   '/api/mcp': typeof ApiMcpRoute
   '/api/writing-images': typeof ApiWritingImagesRouteWithChildren
   '/kindle/archived': typeof AuthenticatedKindleArchivedRoute
@@ -185,6 +193,7 @@ export interface FileRoutesById {
   '/_authenticated/media': typeof AuthenticatedMediaRoute
   '/_authenticated/quotes': typeof AuthenticatedQuotesRoute
   '/_authenticated/writing': typeof AuthenticatedWritingRoute
+  '/_authenticated/x-drafts': typeof AuthenticatedXDraftsRoute
   '/api/mcp': typeof ApiMcpRoute
   '/api/writing-images': typeof ApiWritingImagesRouteWithChildren
   '/_authenticated/': typeof AuthenticatedIndexRoute
@@ -208,6 +217,7 @@ export interface FileRouteTypes {
     | '/media'
     | '/quotes'
     | '/writing'
+    | '/x-drafts'
     | '/api/mcp'
     | '/api/writing-images'
     | '/kindle/archived'
@@ -227,6 +237,7 @@ export interface FileRouteTypes {
     | '/media'
     | '/quotes'
     | '/writing'
+    | '/x-drafts'
     | '/api/mcp'
     | '/api/writing-images'
     | '/kindle/archived'
@@ -248,6 +259,7 @@ export interface FileRouteTypes {
     | '/_authenticated/media'
     | '/_authenticated/quotes'
     | '/_authenticated/writing'
+    | '/_authenticated/x-drafts'
     | '/api/mcp'
     | '/api/writing-images'
     | '/_authenticated/'
@@ -348,6 +360,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedWritingRouteImport
       parentRoute: typeof AuthenticatedRoute
     }
+    '/_authenticated/x-drafts': {
+      id: '/_authenticated/x-drafts'
+      path: '/x-drafts'
+      fullPath: '/x-drafts'
+      preLoaderRoute: typeof AuthenticatedXDraftsRouteImport
+      parentRoute: typeof AuthenticatedRoute
+    }
     '/api/mcp': {
       id: '/api/mcp'
       path: '/api/mcp'
@@ -439,6 +458,7 @@ interface AuthenticatedRouteChildren {
   AuthenticatedMediaRoute: typeof AuthenticatedMediaRoute
   AuthenticatedQuotesRoute: typeof AuthenticatedQuotesRoute
   AuthenticatedWritingRoute: typeof AuthenticatedWritingRoute
+  AuthenticatedXDraftsRoute: typeof AuthenticatedXDraftsRoute
   AuthenticatedIndexRoute: typeof AuthenticatedIndexRoute
   AuthenticatedProjectsProjectIdRoute: typeof AuthenticatedProjectsProjectIdRoute
 }
@@ -450,6 +470,7 @@ const AuthenticatedRouteChildren: AuthenticatedRouteChildren = {
   AuthenticatedMediaRoute: AuthenticatedMediaRoute,
   AuthenticatedQuotesRoute: AuthenticatedQuotesRoute,
   AuthenticatedWritingRoute: AuthenticatedWritingRoute,
+  AuthenticatedXDraftsRoute: AuthenticatedXDraftsRoute,
   AuthenticatedIndexRoute: AuthenticatedIndexRoute,
   AuthenticatedProjectsProjectIdRoute: AuthenticatedProjectsProjectIdRoute,
 }

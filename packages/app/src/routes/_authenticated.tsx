@@ -32,7 +32,7 @@ function AuthenticatedLayout() {
 	async function handleSignOut() {
 		if (
 			dirtyNotes.current.size &&
-			!confirm("You have unsaved notes. Sign out without saving?")
+			!confirm("You have unsaved changes. Sign out without saving?")
 		)
 			return;
 		await signOut();
@@ -82,6 +82,13 @@ function AuthenticatedLayout() {
 								to="/writing"
 							>
 								Writing
+							</Link>
+							<Link
+								activeProps={{ className: "font-semibold text-slate-950" }}
+								className="text-slate-600 transition hover:text-slate-950"
+								to="/x-drafts"
+							>
+								X Drafts
 							</Link>
 							<Link
 								activeProps={{ className: "font-semibold text-slate-950" }}

@@ -35,6 +35,11 @@ function Home() {
 					to="/bradbury"
 				/>
 				<AppCard
+					description="Draft X posts and threads, then copy them when they’re ready."
+					label="X Drafts"
+					to="/x-drafts"
+				/>
+				<AppCard
 					description="Save words and learn them through example sentences."
 					label="Dictionary"
 					to="/dictionary"
@@ -62,6 +67,7 @@ function AppCard({
 		| "/kindle"
 		| "/media"
 		| "/quotes"
+		| "/x-drafts"
 		| "/writing";
 }) {
 	return (

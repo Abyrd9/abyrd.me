@@ -85,6 +85,22 @@ export const quotes = sqliteTable(
 );
 
 /** A world or series: writings that share one wiki of project notes. */
+export type XDraftPost = {
+	id: string;
+	content: string | null;
+	imageUrl: string | null;
+};
+
+export const xDrafts = sqliteTable("x_drafts", {
+	id: integer("id").primaryKey({ autoIncrement: true }),
+	title: text("title").notNull().default(""),
+	status: text("status", { enum: ["draft", "ready"] }).notNull(),
+	posts: text("posts", { mode: "json" }).$type<XDraftPost[]>().notNull(),
+	version: integer("version").notNull().default(0),
+	createdAt: integer("created_at").notNull(),
+	updatedAt: integer("updated_at").notNull(),
+});
+
 export const projects = sqliteTable("projects", {
 	id: integer("id").primaryKey({ autoIncrement: true }),
 	title: text("title").notNull(),
