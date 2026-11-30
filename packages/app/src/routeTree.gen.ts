@@ -18,7 +18,6 @@ import { Route as AuthenticatedBradburyRouteImport } from './routes/_authenticat
 import { Route as AuthenticatedDictionaryRouteImport } from './routes/_authenticated.dictionary'
 import { Route as AuthenticatedKindleRouteImport } from './routes/_authenticated.kindle'
 import { Route as AuthenticatedMediaRouteImport } from './routes/_authenticated.media'
-import { Route as AuthenticatedQuizRouteImport } from './routes/_authenticated.quiz'
 import { Route as AuthenticatedQuotesRouteImport } from './routes/_authenticated.quotes'
 import { Route as AuthenticatedWritingRouteImport } from './routes/_authenticated.writing'
 import { Route as ApiMcpRouteImport } from './routes/api.mcp'
@@ -72,11 +71,6 @@ const AuthenticatedKindleRoute = AuthenticatedKindleRouteImport.update({
 const AuthenticatedMediaRoute = AuthenticatedMediaRouteImport.update({
   id: '/media',
   path: '/media',
-  getParentRoute: () => AuthenticatedRoute,
-} as any)
-const AuthenticatedQuizRoute = AuthenticatedQuizRouteImport.update({
-  id: '/quiz',
-  path: '/quiz',
   getParentRoute: () => AuthenticatedRoute,
 } as any)
 const AuthenticatedQuotesRoute = AuthenticatedQuotesRouteImport.update({
@@ -148,7 +142,6 @@ export interface FileRoutesByFullPath {
   '/dictionary': typeof AuthenticatedDictionaryRoute
   '/kindle': typeof AuthenticatedKindleRouteWithChildren
   '/media': typeof AuthenticatedMediaRoute
-  '/quiz': typeof AuthenticatedQuizRoute
   '/quotes': typeof AuthenticatedQuotesRoute
   '/writing': typeof AuthenticatedWritingRoute
   '/api/mcp': typeof ApiMcpRoute
@@ -168,7 +161,6 @@ export interface FileRoutesByTo {
   '/bradbury': typeof AuthenticatedBradburyRoute
   '/dictionary': typeof AuthenticatedDictionaryRoute
   '/media': typeof AuthenticatedMediaRoute
-  '/quiz': typeof AuthenticatedQuizRoute
   '/quotes': typeof AuthenticatedQuotesRoute
   '/writing': typeof AuthenticatedWritingRoute
   '/api/mcp': typeof ApiMcpRoute
@@ -191,7 +183,6 @@ export interface FileRoutesById {
   '/_authenticated/dictionary': typeof AuthenticatedDictionaryRoute
   '/_authenticated/kindle': typeof AuthenticatedKindleRouteWithChildren
   '/_authenticated/media': typeof AuthenticatedMediaRoute
-  '/_authenticated/quiz': typeof AuthenticatedQuizRoute
   '/_authenticated/quotes': typeof AuthenticatedQuotesRoute
   '/_authenticated/writing': typeof AuthenticatedWritingRoute
   '/api/mcp': typeof ApiMcpRoute
@@ -215,7 +206,6 @@ export interface FileRouteTypes {
     | '/dictionary'
     | '/kindle'
     | '/media'
-    | '/quiz'
     | '/quotes'
     | '/writing'
     | '/api/mcp'
@@ -235,7 +225,6 @@ export interface FileRouteTypes {
     | '/bradbury'
     | '/dictionary'
     | '/media'
-    | '/quiz'
     | '/quotes'
     | '/writing'
     | '/api/mcp'
@@ -257,7 +246,6 @@ export interface FileRouteTypes {
     | '/_authenticated/dictionary'
     | '/_authenticated/kindle'
     | '/_authenticated/media'
-    | '/_authenticated/quiz'
     | '/_authenticated/quotes'
     | '/_authenticated/writing'
     | '/api/mcp'
@@ -344,13 +332,6 @@ declare module '@tanstack/react-router' {
       path: '/media'
       fullPath: '/media'
       preLoaderRoute: typeof AuthenticatedMediaRouteImport
-      parentRoute: typeof AuthenticatedRoute
-    }
-    '/_authenticated/quiz': {
-      id: '/_authenticated/quiz'
-      path: '/quiz'
-      fullPath: '/quiz'
-      preLoaderRoute: typeof AuthenticatedQuizRouteImport
       parentRoute: typeof AuthenticatedRoute
     }
     '/_authenticated/quotes': {
@@ -456,7 +437,6 @@ interface AuthenticatedRouteChildren {
   AuthenticatedDictionaryRoute: typeof AuthenticatedDictionaryRoute
   AuthenticatedKindleRoute: typeof AuthenticatedKindleRouteWithChildren
   AuthenticatedMediaRoute: typeof AuthenticatedMediaRoute
-  AuthenticatedQuizRoute: typeof AuthenticatedQuizRoute
   AuthenticatedQuotesRoute: typeof AuthenticatedQuotesRoute
   AuthenticatedWritingRoute: typeof AuthenticatedWritingRoute
   AuthenticatedIndexRoute: typeof AuthenticatedIndexRoute
@@ -468,7 +448,6 @@ const AuthenticatedRouteChildren: AuthenticatedRouteChildren = {
   AuthenticatedDictionaryRoute: AuthenticatedDictionaryRoute,
   AuthenticatedKindleRoute: AuthenticatedKindleRouteWithChildren,
   AuthenticatedMediaRoute: AuthenticatedMediaRoute,
-  AuthenticatedQuizRoute: AuthenticatedQuizRoute,
   AuthenticatedQuotesRoute: AuthenticatedQuotesRoute,
   AuthenticatedWritingRoute: AuthenticatedWritingRoute,
   AuthenticatedIndexRoute: AuthenticatedIndexRoute,

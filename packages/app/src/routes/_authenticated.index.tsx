@@ -44,11 +44,6 @@ function Home() {
 					label="Media"
 					to="/media"
 				/>
-				<AppCard
-					description="Review system-design terms, architecture patterns, and algorithm patterns."
-					label="Study"
-					to="/quiz"
-				/>
 			</div>
 		</section>
 	);
@@ -66,7 +61,6 @@ function AppCard({
 		| "/dictionary"
 		| "/kindle"
 		| "/media"
-		| "/quiz"
 		| "/quotes"
 		| "/writing";
 }) {
