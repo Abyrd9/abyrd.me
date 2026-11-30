@@ -13,6 +13,8 @@ import {
 } from "#/components/NotesContents";
 import { PagedEditor, PX_PER_INCH } from "#/components/PagedEditor";
 import { ProjectNotes } from "#/components/ProjectNotes";
+import { SidebarKindle } from "#/components/SidebarKindle";
+import { SidebarQuotes } from "#/components/SidebarQuotes";
 import { type SideTab, SideTabs, toSideTab } from "#/components/SideTabs";
 import { ThemeMenuItem } from "#/components/theme-toggle";
 import { WordLookupContext, WordPanel } from "#/components/WordPanel";
@@ -548,7 +550,7 @@ function WritingEditor() {
 				["--side" as string]:
 					tab === "guides"
 						? "min(44vw, 40rem)"
-						: tab === "dictionary"
+						: tab === "dictionary" || tab === "kindle" || tab === "quotes"
 							? "min(40vw, 36rem)"
 							: openNoteId !== null
 								? "min(46vw, 44rem)"
@@ -915,7 +917,11 @@ function WritingEditor() {
 									<div className={tab === "dictionary" ? "contents" : "hidden"}>
 										<WordPanel key={lookup ?? ""} word={lookup} />
 									</div>
-									{tab === "dictionary" ? null : tab === "guides" ? (
+									{tab === "dictionary" ? null : tab === "kindle" ? (
+										<SidebarKindle />
+									) : tab === "quotes" ? (
+										<SidebarQuotes />
+									) : tab === "guides" ? (
 										<WritingGuides />
 									) : noteScope === "project" && writing.projectId ? (
 										<ProjectNotes

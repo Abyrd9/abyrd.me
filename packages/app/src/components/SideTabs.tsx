@@ -1,9 +1,11 @@
-export type SideTab = "notes" | "dictionary" | "guides";
+export type SideTab = "notes" | "dictionary" | "guides" | "kindle" | "quotes";
 
 export const sideTabs: Array<{ id: SideTab; label: string }> = [
 	{ id: "notes", label: "Notes" },
 	{ id: "dictionary", label: "Dictionary" },
 	{ id: "guides", label: "Guides" },
+	{ id: "kindle", label: "Kindle" },
+	{ id: "quotes", label: "Quotes" },
 ];
 
 export const toSideTab = (value: string | null): SideTab =>
@@ -24,11 +26,15 @@ export const SideTabs = ({
 	onClose: () => void;
 }) => (
 	<div className="flex h-10 shrink-0 items-center justify-between gap-1.5 max-md:px-3 md:-mt-10">
-		<div aria-label="Side panel" className="flex gap-1.5" role="tablist">
+		<div
+			aria-label="Side panel"
+			className="flex min-w-0 flex-1 gap-1.5 overflow-x-auto pr-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden max-md:gap-1"
+			role="tablist"
+		>
 			{sideTabs.map(({ id, label }) => (
 				<button
 					aria-selected={tab === id}
-					className={`rounded-full border px-3 py-1 text-xs font-medium transition-colors ${
+					className={`shrink-0 rounded-full border px-3 py-1 text-xs font-medium transition-colors max-md:px-2 ${
 						tab === id
 							? "border-stone-900 bg-stone-900 text-white dark:border-stone-100 dark:bg-stone-100 dark:text-stone-900"
 							: "border-stone-300 bg-white/60 text-stone-600 hover:border-stone-400 hover:text-stone-900 dark:border-stone-700 dark:bg-transparent dark:text-stone-300 dark:hover:text-stone-100"
@@ -44,7 +50,7 @@ export const SideTabs = ({
 		</div>
 		<button
 			aria-label="Close side panel (⌘\)"
-			className="grid size-7 place-items-center rounded-full text-stone-400 transition-colors hover:bg-stone-200 hover:text-stone-900 dark:hover:bg-stone-800 dark:hover:text-stone-100"
+			className="grid size-7 shrink-0 place-items-center rounded-full text-stone-400 transition-colors hover:bg-stone-200 hover:text-stone-900 dark:hover:bg-stone-800 dark:hover:text-stone-100"
 			onClick={onClose}
 			title="Close (⌘\)"
 			type="button"
