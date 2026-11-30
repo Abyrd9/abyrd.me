@@ -2,11 +2,9 @@ import { useEffect, useState } from "react";
 import { Button } from "#/components/primitives/button";
 
 export const CopyButton = ({
-	className,
 	label,
 	text,
 }: {
-	className?: string;
 	/** Visible button text, such as "Copy quote". */
 	label: string;
 	text: string;
@@ -22,7 +20,6 @@ export const CopyButton = ({
 	return (
 		<Button
 			aria-live="polite"
-			className={className}
 			disabled={!text}
 			onClick={() =>
 				void (navigator.clipboard?.writeText(text) ?? Promise.reject())

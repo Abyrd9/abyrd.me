@@ -63,7 +63,7 @@ export const XDraftEditor = ({
 						/>
 					}
 					placeholder={
-						<p className="pointer-events-none absolute inset-0 text-stone-600 dark:text-stone-400">
+						<p className="pointer-events-none absolute inset-0 text-slate-500">
 							What do you want to say?
 						</p>
 					}
@@ -149,7 +149,7 @@ const XDraftLink = () => {
 		>
 			<input
 				aria-label="Link address"
-				className="min-h-9 min-w-0 flex-1 rounded-md border border-stone-300 px-2 dark:border-stone-600"
+				className="min-h-9 min-w-0 flex-1 rounded-md border border-slate-300 px-2 placeholder:text-slate-500"
 				onChange={(event) => setUrl(event.target.value)}
 				placeholder="https://example.com"
 				ref={field}

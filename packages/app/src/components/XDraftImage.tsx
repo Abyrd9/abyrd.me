@@ -18,7 +18,7 @@ export const XDraftImage = ({
 
 	return (
 		<div
-			className={`flex flex-wrap items-center gap-2 text-stone-600 dark:text-stone-300 ${imageUrl ? "w-full" : ""}`}
+			className={`flex flex-wrap items-center gap-2 ${imageUrl ? "w-full" : ""}`}
 		>
 			<input
 				accept="image/png,image/jpeg,image/webp,image/gif"
