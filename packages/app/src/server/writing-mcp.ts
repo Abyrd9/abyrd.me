@@ -1,7 +1,7 @@
 // MCP tools for the writing app: writings, chapters, notes, and the trash.
-// Text goes in and out as Markdown. Agents write chapter text only into
-// chapters that are still empty; existing chapter text changes through
-// suggest_edit suggestions the writer accepts or declines.
+// Text goes in and out as Markdown. Agents write chapter text freely only into
+// empty chapters. Existing text changes through suggest_edit, or is replaced
+// outright when the writer explicitly asks, with the old text kept in the Trash.
 import type { McpServer } from "@modelcontextprotocol/server";
 import { z } from "zod";
 import { pageSizeIds } from "#/writing-page-sizes";
@@ -30,6 +30,7 @@ import {
 	withdrawSuggestion,
 } from "./writing-suggestions";
 import {
+	deleteTrashItem,
 	listTrash,
 	restoreTrashItem,
 	TrashError,
@@ -106,6 +107,23 @@ const placeChapter = (db: AppDatabaseClient, chapterId: number, to: number) => {
 		);
 		if (!moved) return;
 	}
+};
+
+/**
+ * Copies a chapter's current title and text into a new chapter and trashes
+ * the copy, so an overwritten version can be restored for 30 days.
+ */
+const backUpChapter = (
+	db: AppDatabaseClient,
+	chapter: { writingId: number; title: string; content: string | null },
+) => {
+	const copy = createChapter(db, chapter.writingId);
+	updateChapter(db, copy.id, {
+		title: `${chapter.title || "Untitled"} (before replacement)`,
+		content: chapter.content ?? undefined,
+		wordCount: chapter.content ? contentWordCount(chapter.content) : 0,
+	});
+	return trashChapter(db, copy.id);
 };
 
 /** Moves a note among its siblings until it sits at the position asked for. */
@@ -301,26 +319,40 @@ export const registerWritingTools = (
 		"update_chapter",
 		{
 			description:
-				"Rename a chapter, move it to another position (0 is first), or write its text. Text can only be written while the chapter is empty; to change existing chapter text, suggest edits for the writer to accept instead.",
-			annotations: { readOnlyHint: false },
+				"Rename a chapter, move it to another position (0 is first), or write its text. Text is written freely only while the chapter is empty. To change existing text, use suggest_edit, unless the writer has explicitly asked you to replace this chapter's text: then pass replaceText: true. The previous text is first saved to the Trash as a restorable copy; the result gives its backupTrashId.",
+			annotations: { readOnlyHint: false, destructiveHint: true },
 			inputSchema: z.object({
 				chapterId: id,
 				title: title.optional(),
 				position: z.number().int().min(0).optional(),
 				markdown: markdown.optional(),
+				replaceText: z
+					.literal(true)
+					.optional()
+					.describe(
+						"Overwrite existing text. Set only when the writer explicitly asked for this chapter's text to be replaced.",
+					),
 			}),
 		},
-		({ chapterId, title, position, markdown }) => {
+		({ chapterId, title, position, markdown, replaceText }) => {
 			const chapter = loadChapter(db, chapterId);
 			if (!chapter) return fail("Chapter not found.");
-			if (markdown !== undefined && !isEmptyContent(chapter.content))
+			const hasText = !isEmptyContent(chapter.content);
+			if (markdown !== undefined && hasText && !replaceText)
 				return fail(
-					"This chapter already has text, which only the writer changes directly. Use suggest_edit instead.",
+					"This chapter already has text. Use suggest_edit, or pass replaceText: true only if the writer explicitly asked you to replace it.",
 				);
 			const content =
 				markdown !== undefined ? fromMarkdown(markdown) : undefined;
-			if (title !== undefined || content !== undefined)
-				updateChapter(db, chapterId, {
+
+			// Keep the old text restorable: a copy of the chapter goes to the Trash.
+			const backup =
+				content !== undefined && hasText
+					? backUpChapter(db, chapter)
+					: undefined;
+
+			if (title !== undefined || content !== undefined) {
+				const saved = updateChapter(db, chapterId, {
 					title,
 					content,
 					wordCount:
@@ -328,8 +360,17 @@ export const registerWritingTools = (
 					// Refuses if the writer typed into it since it was read above.
 					baseRevision: content !== undefined ? chapter.revision : undefined,
 				});
+				if (saved?.conflict) {
+					if (backup) deleteTrashItem(db, backup.id);
+					return fail(
+						"The writer changed this chapter while you were working. Read it again before replacing it.",
+					);
+				}
+			}
 			if (position !== undefined) placeChapter(db, chapterId, position);
-			return json({ ok: true });
+			return json(
+				backup ? { ok: true, backupTrashId: backup.id } : { ok: true },
+			);
 		},
 	);
 

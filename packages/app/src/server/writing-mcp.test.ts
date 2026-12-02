@@ -5,6 +5,7 @@ import { join } from "node:path";
 import { Effect } from "effect";
 import { initializeDatabase } from "./database/service";
 import { handleKindleMcp } from "./kindle-mcp";
+import { deleteTrashItem, listTrash } from "./writing-trash";
 import { loadChapter } from "./writings";
 
 const TOKEN = "test-only-token-at-least-32-characters";
@@ -64,6 +65,46 @@ test("agents manage writings, chapters, and notes through MCP", async () => {
 		});
 		expect(refused.isError).toBe(true);
 		expect(loadChapter(db, firstChapterId)?.wordCount).toBe(5);
+
+		// When the writer asks, text can be replaced; the old version is trashed.
+		const replaced = await call("update_chapter", {
+			chapterId: firstChapterId,
+			markdown: "The ferry left at *dawn*.",
+			replaceText: true,
+		});
+		expect(replaced.isError).toBe(false);
+		expect(
+			(await call("read_chapter", { chapterId: firstChapterId })).value
+				.markdown,
+		).toBe("The ferry left at *dawn*.");
+		const backups = (await call("list_trash", {})).value;
+		expect(backups).toMatchObject([
+			{
+				id: replaced.value.backupTrashId,
+				title: "Arrival (before replacement)",
+			},
+		]);
+		const backupRestored = await call("restore_from_trash", {
+			trashId: replaced.value.backupTrashId,
+		});
+		expect(backupRestored.isError).toBe(false);
+		const backupChapter = (
+			await call("read_writing", { writingId })
+		).value.chapters.find(
+			(chapter: { title: string }) =>
+				chapter.title === "Arrival (before replacement)",
+		);
+		expect(
+			(await call("read_chapter", { chapterId: backupChapter.id })).value
+				.markdown,
+		).toBe("The ferry left at *six*.");
+		await call("move_to_trash", { kind: "chapter", id: backupChapter.id });
+		await call("update_chapter", {
+			chapterId: firstChapterId,
+			markdown: "The ferry left at *six*.",
+			replaceText: true,
+		});
+		for (const item of listTrash(db)) deleteTrashItem(db, item.id);
 
 		const suggested = await call("suggest_edit", {
 			chapterId: firstChapterId,
