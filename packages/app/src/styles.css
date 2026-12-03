@@ -251,6 +251,24 @@ html.dark .study-visual-dot[aria-pressed="true"] {
 	}
 }
 
+/* A quiet scrollbar for the writing desk: thin, no track, darker on hover. */
+.desk-scroll {
+	scrollbar-width: thin;
+	scrollbar-color: rgb(120 113 108 / 0.35) transparent;
+}
+
+.desk-scroll:hover {
+	scrollbar-color: rgb(120 113 108 / 0.6) transparent;
+}
+
+html.dark .desk-scroll {
+	scrollbar-color: rgb(214 211 209 / 0.2) transparent;
+}
+
+html.dark .desk-scroll:hover {
+	scrollbar-color: rgb(214 211 209 / 0.4) transparent;
+}
+
 /* Writing: book-like type on the paged editor. Sizes are in em so they follow
  * the page size's type size. */
 .font-book,

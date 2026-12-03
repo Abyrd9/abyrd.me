@@ -67,7 +67,7 @@ export const WordPanel = ({
 		>
 			<div
 				data-side-paper
-				className="max-h-full min-h-0 min-w-0 flex-1 overflow-y-auto bg-white px-6 pt-5 pb-8 text-stone-900 shadow-[0_1px_3px_rgba(0,0,0,0.08),0_8px_24px_rgba(0,0,0,0.06)] sm:px-8"
+				className="max-h-full min-h-0 min-w-0 flex-1 overflow-y-auto bg-white px-6 pt-5 pb-8 text-stone-900 dark:text-stone-100 shadow-[0_1px_3px_rgba(0,0,0,0.08),0_8px_24px_rgba(0,0,0,0.06)] sm:px-8"
 			>
 				<form
 					onSubmit={(event) => {
@@ -79,7 +79,7 @@ export const WordPanel = ({
 						open(next, "English");
 					}}
 				>
-					<label className="flex h-9 items-center gap-2 rounded-lg border border-stone-200 bg-stone-50 px-3 text-sm text-stone-400 focus-within:border-stone-400 focus-within:bg-white">
+					<label className="flex h-9 items-center gap-2 rounded-lg border border-stone-200 dark:border-stone-700 bg-stone-50 dark:bg-stone-800 px-3 text-sm text-stone-400 focus-within:border-stone-400 dark:focus-within:border-stone-500 focus-within:bg-white dark:focus-within:bg-stone-900">
 						<svg
 							aria-hidden="true"
 							fill="none"
@@ -96,7 +96,7 @@ export const WordPanel = ({
 						<input
 							aria-invalid={invalid}
 							aria-label="Look up a word"
-							className="min-w-0 flex-1 bg-transparent text-stone-900 outline-none placeholder:text-stone-400"
+							className="min-w-0 flex-1 bg-transparent text-stone-900 dark:text-stone-100 outline-none placeholder:text-stone-400"
 							onChange={(event) => {
 								setQuery(event.target.value);
 								setInvalid(false);
@@ -112,7 +112,7 @@ export const WordPanel = ({
 				<div className="mt-5">
 					{previous ? (
 						<button
-							className="mb-2 text-xs text-stone-500 hover:text-stone-900"
+							className="mb-2 text-xs text-stone-500 dark:text-stone-400 hover:text-stone-900 dark:hover:text-stone-50"
 							onClick={() => setTrail((words) => words.slice(0, -1))}
 							type="button"
 						>
@@ -126,7 +126,7 @@ export const WordPanel = ({
 							Looking up “{current.word}”…
 						</p>
 					) : entry === null ? (
-						<p className="text-sm text-stone-500">
+						<p className="text-sm text-stone-500 dark:text-stone-400">
 							Couldn’t reach the dictionary. Check your connection and try
 							again.
 						</p>
@@ -166,7 +166,7 @@ const Empty = ({ onOpen }: { onOpen: (word: string) => void }) => {
 			);
 	}, []);
 	return (
-		<div className="text-sm text-stone-500">
+		<div className="text-sm text-stone-500 dark:text-stone-400">
 			<p>
 				Look up any word, or select one in your writing and press the book
 				button in the toolbar.
@@ -179,7 +179,7 @@ const Empty = ({ onOpen }: { onOpen: (word: string) => void }) => {
 					<div className="flex flex-wrap gap-1.5">
 						{recent.map((word) => (
 							<button
-								className="font-book rounded-full border border-stone-200 px-2.5 py-0.5 text-[14px] text-stone-700 hover:border-stone-400 hover:text-stone-950"
+								className="font-book rounded-full border border-stone-200 dark:border-stone-700 px-2.5 py-0.5 text-[14px] text-stone-700 dark:text-stone-300 hover:border-stone-400 hover:text-stone-950 dark:hover:text-stone-50"
 								key={word}
 								onClick={() => onOpen(word)}
 								type="button"
@@ -211,18 +211,18 @@ const Entry = ({ entry, onOpen }: { entry: WordEntry; onOpen: Open }) => {
 						{entry.language}
 					</p>
 				)}
-				<h2 className="font-book text-[26px] leading-tight text-stone-950">
+				<h2 className="font-book text-[26px] leading-tight text-stone-950 dark:text-stone-50">
 					{entry.word}
 				</h2>
 				{entry.pronunciation ? (
-					<p className="mt-1 font-sans text-sm text-stone-500">
+					<p className="mt-1 font-sans text-sm text-stone-500 dark:text-stone-400">
 						{entry.pronunciation}
 					</p>
 				) : null}
 			</header>
 
 			{found ? null : (
-				<p className="mb-6 text-stone-500">
+				<p className="mb-6 text-stone-500 dark:text-stone-400">
 					{english
 						? `No dictionary entry for “${entry.word}”.`
 						: `Wiktionary has no ${entry.language} entry for “${entry.word}”.`}
@@ -235,21 +235,24 @@ const Entry = ({ entry, onOpen }: { entry: WordEntry; onOpen: Open }) => {
 				<Section title="In use">
 					<ul className="grid gap-2">
 						{entry.examples.map((example) => (
-							<li className="text-stone-700" key={example}>
+							<li className="text-stone-700 dark:text-stone-300" key={example}>
 								<Marked text={example} words={highlight} />
 							</li>
 						))}
 					</ul>
 					{entry.relatedExamples.length ? (
 						<>
-							<p className="mt-3 mb-1.5 font-sans text-xs text-stone-500">
+							<p className="mt-3 mb-1.5 font-sans text-xs text-stone-500 dark:text-stone-400">
 								{entry.examples.length
 									? "Related forms in use:"
 									: `No sentences use “${entry.word}” itself. Related forms in use:`}
 							</p>
 							<ul className="grid gap-2">
 								{entry.relatedExamples.map((example) => (
-									<li className="text-stone-700" key={example}>
+									<li
+										className="text-stone-700 dark:text-stone-300"
+										key={example}
+									>
 										{example}
 									</li>
 								))}
@@ -264,9 +267,9 @@ const Entry = ({ entry, onOpen }: { entry: WordEntry; onOpen: Open }) => {
 			) : null}
 
 			{entry.root ? (
-				<div className="mt-8 border-t border-stone-200 pt-6">
+				<div className="mt-8 border-t border-stone-200 dark:border-stone-700 pt-6">
 					<button
-						className="font-book text-[22px] text-stone-950 underline decoration-stone-300 underline-offset-4 hover:decoration-stone-600"
+						className="font-book text-[22px] text-stone-950 dark:text-stone-50 underline decoration-stone-300 dark:decoration-stone-600 underline-offset-4 hover:decoration-stone-600 dark:hover:decoration-stone-300"
 						onClick={() => onOpen(entry.root?.word ?? "", entry.language)}
 						type="button"
 					>
@@ -286,7 +289,7 @@ const Entry = ({ entry, onOpen }: { entry: WordEntry; onOpen: Open }) => {
 					<div className="flex flex-wrap gap-1.5">
 						{entry.similar.map((word) => (
 							<button
-								className="rounded-full border border-stone-200 px-2.5 py-0.5 text-sm text-stone-700 hover:border-stone-400 hover:text-stone-950"
+								className="rounded-full border border-stone-200 dark:border-stone-700 px-2.5 py-0.5 text-sm text-stone-700 dark:text-stone-300 hover:border-stone-400 hover:text-stone-950 dark:hover:text-stone-50"
 								key={word}
 								onClick={() => onOpen(word, "English")}
 								type="button"
@@ -303,11 +306,11 @@ const Entry = ({ entry, onOpen }: { entry: WordEntry; onOpen: Open }) => {
 					<ul className="grid gap-4">
 						{entry.fromLibrary.map((passage) => (
 							<li key={passage.text}>
-								<blockquote className="border-l-2 border-stone-200 pl-3 text-stone-700 italic">
+								<blockquote className="border-l-2 border-stone-200 dark:border-stone-700 pl-3 text-stone-700 dark:text-stone-300 italic">
 									<Marked text={passage.text} words={highlight} />
 								</blockquote>
 								{passage.source ? (
-									<p className="mt-1 pl-3 font-sans text-xs text-stone-500">
+									<p className="mt-1 pl-3 font-sans text-xs text-stone-500 dark:text-stone-400">
 										{passage.source}
 									</p>
 								) : null}
@@ -321,7 +324,7 @@ const Entry = ({ entry, onOpen }: { entry: WordEntry; onOpen: Open }) => {
 				Meanings and origin from{" "}
 				{entry.wiktionaryUrl ? (
 					<a
-						className="underline hover:text-stone-600"
+						className="underline hover:text-stone-600 dark:hover:text-stone-300"
 						href={entry.wiktionaryUrl}
 						rel="noreferrer"
 						target="_blank"
@@ -344,7 +347,7 @@ const Meanings = ({ meanings }: { meanings: WordEntry["meanings"] }) =>
 	meanings.map((meaning, index) => (
 		// biome-ignore lint/suspicious/noArrayIndexKey: a word can have two noun entries.
 		<div className="mb-5" key={index}>
-			<p className="mb-1 text-sm text-stone-500 italic">
+			<p className="mb-1 text-sm text-stone-500 dark:text-stone-400 italic">
 				{meaning.partOfSpeech.toLowerCase()}
 			</p>
 			<ol className="grid list-decimal gap-1.5 pl-5 marker:text-sm marker:text-stone-400">
@@ -352,7 +355,10 @@ const Meanings = ({ meanings }: { meanings: WordEntry["meanings"] }) =>
 					<li key={sense.text}>
 						{sense.text}
 						{sense.examples.map((example) => (
-							<p className="mt-0.5 text-stone-500 italic" key={example}>
+							<p
+								className="mt-0.5 text-stone-500 dark:text-stone-400 italic"
+								key={example}
+							>
 								{example}
 							</p>
 						))}
@@ -371,14 +377,14 @@ const Origins = ({
 	onOpen: Open;
 }) => (
 	<Section title="Origin">
-		<div className="grid gap-2 text-stone-700">
+		<div className="grid gap-2 text-stone-700 dark:text-stone-300">
 			{origins.map((parts, index) => (
 				// biome-ignore lint/suspicious/noArrayIndexKey: origins are positional.
 				<p key={index}>
 					{parts.map((part, at) =>
 						part.link ? (
 							<button
-								className="text-stone-950 underline decoration-stone-300 decoration-dotted underline-offset-[3px] hover:decoration-stone-700"
+								className="text-stone-950 dark:text-stone-50 underline decoration-stone-300 dark:decoration-stone-600 decoration-dotted underline-offset-[3px] hover:decoration-stone-700 dark:hover:decoration-stone-300"
 								// biome-ignore lint/suspicious/noArrayIndexKey: parts are positional.
 								key={at}
 								onClick={() =>
@@ -428,7 +434,10 @@ const Marked = ({ text, words }: { text: string; words: string[] }) => {
 	for (const match of text.matchAll(pattern)) {
 		pieces.push(text.slice(last, match.index));
 		pieces.push(
-			<strong className="font-semibold text-stone-950" key={match.index}>
+			<strong
+				className="font-semibold text-stone-950 dark:text-stone-50"
+				key={match.index}
+			>
 				{match[0]}
 			</strong>,
 		);

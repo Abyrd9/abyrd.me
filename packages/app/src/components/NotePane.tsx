@@ -451,8 +451,13 @@ export const SeamLink = ({
 			// Below the top bar, the chapter's page fills whatever of the screen it reaches.
 			const top = Math.max(chapter.top, 48);
 			const bottom = Math.min(chapter.bottom, window.innerHeight);
+			// Centre in the gap past the chapter column's scrollbar, not on it.
+			const scroller = document
+				.querySelector("[data-chapter-scroll]")
+				?.getBoundingClientRect();
+			const start = Math.max(chapter.right, scroller?.right ?? 0);
 			setPosition({
-				left: (chapter.right + note.left) / 2,
+				left: (Math.min(start, note.left) + note.left) / 2,
 				top: (top + bottom) / 2,
 			});
 		};

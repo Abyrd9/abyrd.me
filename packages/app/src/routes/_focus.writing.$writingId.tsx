@@ -785,9 +785,12 @@ function WritingEditor() {
 			    its own. With notes open, the page moves over to meet them. */}
 			<WordLookupContext.Provider value={lookUp}>
 				<div className="flex h-full">
-					<div className="min-w-0 flex-1 overflow-y-auto">
+					<div
+						className="desk-scroll min-w-0 flex-1 overflow-y-auto"
+						data-chapter-scroll
+					>
 						<div
-							className={`flex px-2 pt-16 pb-24 sm:px-6 sm:pt-24 ${sideOpen ? "md:justify-end md:pr-8" : "justify-center"}`}
+							className={`flex px-2 pt-16 pb-24 sm:px-6 sm:pt-24 ${sideOpen ? "md:justify-end md:pr-5" : "justify-center"}`}
 						>
 							<div
 								className="relative min-w-0"
@@ -865,7 +868,7 @@ function WritingEditor() {
 					</div>
 
 					{sideOpen ? (
-						<div className="min-w-0 max-md:fixed max-md:inset-x-0 max-md:top-[52px] max-md:bottom-0 max-md:z-30 max-md:bg-stone-100 md:flex-1 md:pt-24 md:pb-6 md:pl-8 dark:max-md:bg-[#0a0a0a]">
+						<div className="min-w-0 max-md:fixed max-md:inset-x-0 max-md:top-[52px] max-md:bottom-0 max-md:z-30 max-md:bg-stone-100 md:flex-1 md:pt-24 md:pb-6 md:pl-14 dark:max-md:bg-[#0a0a0a]">
 							<div className="flex h-full w-full flex-col md:max-w-[var(--side)] md:pr-6">
 								<SideTabs onClose={closeNote} onTab={setTab} tab={tab} />
 								{tab === "notes" && writing.projectId ? (
