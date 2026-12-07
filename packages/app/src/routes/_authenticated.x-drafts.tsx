@@ -96,14 +96,13 @@ function XDraftsPage() {
 			drafts.map((item) => ({
 				item,
 				preview: readPostText(item.posts[0]?.content ?? null),
+				text: item.posts.map(({ content }) => readPostText(content)).join(" "),
 			})),
 		[drafts],
 	);
 	const search = query.trim().toLowerCase();
-	const visible = previews.filter(({ item, preview }) =>
-		`${item.title || "Untitled draft"} ${preview}`
-			.toLowerCase()
-			.includes(search),
+	const visible = previews.filter(({ text }) =>
+		text.toLowerCase().includes(search),
 	);
 	const postTexts = useMemo(
 		() => draft?.posts.map(({ content }) => readPostText(content)) ?? [],
@@ -202,24 +201,20 @@ function XDraftsPage() {
 										}}
 										type="button"
 									>
-										<span className="flex items-start justify-between gap-2">
-											<span className="font-book min-w-0 truncate">
-												{item.title || "Untitled draft"}
+										<span
+											className={`line-clamp-3 wrap-anywhere text-sm ${preview ? "text-slate-950" : "text-slate-500 italic"}`}
+										>
+											{preview || "Empty post"}
+										</span>
+										<span className="mt-1.5 flex items-center justify-between gap-2 text-xs text-slate-500">
+											<span>
+												{item.posts.length === 1
+													? "Single post"
+													: `Thread · ${item.posts.length} posts`}
 											</span>
-											<span
-												className={`shrink-0 pt-0.5 text-xs ${statusStyle[item.status]}`}
-											>
+											<span className={statusStyle[item.status]}>
 												{item.status === "ready" ? "Ready" : "Draft"}
 											</span>
-										</span>
-										{preview && (
-											<span className="mt-1 line-clamp-2 wrap-anywhere text-sm text-slate-600">
-												{preview}
-											</span>
-										)}
-										<span className="mt-1 block text-xs text-slate-500">
-											{item.posts.length}{" "}
-											{item.posts.length === 1 ? "post" : "posts"}
 										</span>
 									</button>
 								</li>
@@ -231,30 +226,12 @@ function XDraftsPage() {
 					</aside>
 					<div className="min-w-0" key={draft.id}>
 						<div className="mx-auto max-w-xl pt-7 pb-6 md:px-8" inert={busy}>
-							<input
-								aria-label="Draft title"
-								className="font-book w-full rounded-sm bg-transparent text-3xl! text-slate-950 outline-none placeholder:text-slate-400 focus-visible:outline-1 focus-visible:outline-offset-4 focus-visible:outline-slate-300"
-								maxLength={300}
-								onChange={(event) => {
-									const title = event.target.value;
-									setDraft({ ...draft, title });
-								}}
-								onBlur={() =>
-									setDraft((current) =>
-										current && current.title !== current.title.trim()
-											? { ...current, title: current.title.trim() }
-											: current,
-									)
-								}
-								placeholder="Untitled draft"
-								value={draft.title}
-							/>
-							<p className="mt-1.5 text-sm text-slate-500">
+							<p className="text-sm text-slate-500">
 								{draft.posts.length === 1
 									? "Single post"
 									: `Thread · ${draft.posts.length} posts`}
 							</p>
-							<ol className="mt-8">
+							<ol className="mt-5">
 								{draft.posts.map((post, index) => {
 									const number = index + 1;
 									const isThread = draft.posts.length > 1;
