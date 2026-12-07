@@ -97,6 +97,8 @@ export const xDrafts = sqliteTable("x_drafts", {
 	status: text("status", { enum: ["draft", "ready"] }).notNull(),
 	posts: text("posts", { mode: "json" }).$type<XDraftPost[]>().notNull(),
 	version: integer("version").notNull().default(0),
+	/** When it was marked as posted to X; null until then. */
+	postedAt: integer("posted_at"),
 	createdAt: integer("created_at").notNull(),
 	updatedAt: integer("updated_at").notNull(),
 });

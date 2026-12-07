@@ -24,6 +24,7 @@ const post = z.object({
 const snapshot = identity.extend({
 	title: z.string().trim().max(300),
 	status: z.enum(["draft", "ready"]),
+	postedAt: z.number().int().positive().nullable(),
 	posts: z
 		.array(post)
 		.min(1)

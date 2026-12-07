@@ -1,0 +1,1 @@
+ALTER TABLE `x_drafts` ADD `posted_at` integer;

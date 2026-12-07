@@ -29,6 +29,14 @@ const statusStyle = {
 	ready: "text-amber-700 dark:text-amber-300",
 };
 
+// Shown in the reader's own time zone, so the server's render can differ.
+const postedDate = (time: number) =>
+	new Date(time).toLocaleDateString("en-US", {
+		month: "short",
+		day: "numeric",
+		year: "numeric",
+	});
+
 function XDraftsPage() {
 	const initial = Route.useLoaderData();
 	const [drafts, setDrafts] = useState(initial);
@@ -255,9 +263,18 @@ function XDraftsPage() {
 													? "Single post"
 													: `Thread · ${item.posts.length} posts`}
 											</span>
-											<span className={statusStyle[item.status]}>
-												{item.status === "ready" ? "Ready" : "Draft"}
-											</span>
+											{item.postedAt ? (
+												<span
+													className="text-emerald-700 dark:text-emerald-300"
+													suppressHydrationWarning
+												>
+													Posted {postedDate(item.postedAt)}
+												</span>
+											) : (
+												<span className={statusStyle[item.status]}>
+													{item.status === "ready" ? "Ready" : "Draft"}
+												</span>
+											)}
 										</span>
 									</button>
 								</li>
@@ -494,24 +511,56 @@ function XDraftsPage() {
 								)}
 							</div>
 							<div className="flex flex-wrap items-center gap-2">
-								<Button
-									aria-pressed={draft.status === "ready"}
-									className="gap-2"
-									disabled={busy}
-									onClick={() =>
-										setDraft({
-											...draft,
-											status: draft.status === "ready" ? "draft" : "ready",
-										})
-									}
-									type="button"
-								>
-									<span
-										aria-hidden="true"
-										className={`size-2 rounded-full ${draft.status === "ready" ? "bg-amber-500" : "border border-slate-400"}`}
-									/>
-									{draft.status === "ready" ? "Ready to post" : "Mark ready"}
-								</Button>
+								{draft.postedAt ? (
+									<>
+										<span
+											className="text-sm text-emerald-700 dark:text-emerald-300"
+											suppressHydrationWarning
+										>
+											Posted {postedDate(draft.postedAt)}
+										</span>
+										<button
+											className={quietButton}
+											disabled={busy}
+											onClick={() => setDraft({ ...draft, postedAt: null })}
+											type="button"
+										>
+											Undo
+										</button>
+									</>
+								) : (
+									<>
+										<Button
+											aria-pressed={draft.status === "ready"}
+											className="gap-2"
+											disabled={busy}
+											onClick={() =>
+												setDraft({
+													...draft,
+													status: draft.status === "ready" ? "draft" : "ready",
+												})
+											}
+											type="button"
+										>
+											<span
+												aria-hidden="true"
+												className={`size-2 rounded-full ${draft.status === "ready" ? "bg-amber-500" : "border border-slate-400"}`}
+											/>
+											{draft.status === "ready"
+												? "Ready to post"
+												: "Mark ready"}
+										</Button>
+										<Button
+											disabled={busy}
+											onClick={() =>
+												setDraft({ ...draft, postedAt: Date.now() })
+											}
+											type="button"
+										>
+											Mark posted
+										</Button>
+									</>
+								)}
 								<CopyButton
 									className="bg-slate-900! text-white! hover:bg-slate-700! dark:bg-slate-100! dark:text-slate-950! dark:hover:bg-white!"
 									label={draft.posts.length === 1 ? "Copy post" : "Copy thread"}
