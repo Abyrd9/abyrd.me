@@ -171,6 +171,49 @@ function XDraftsPage() {
 					New draft
 				</Button>
 			</header>
+			<aside
+				aria-label="Best times to post"
+				className="mt-6 rounded-lg bg-slate-50 px-4 py-3 text-sm leading-6 text-slate-700"
+			>
+				<p>
+					<span className="font-medium text-slate-950">
+						Best times to post:
+					</span>{" "}
+					Tuesday to Thursday, about 9 a.m. to 1 p.m. in your readers' time
+					zone. Engagement peaks from noon to 6 p.m., so a late-morning post is
+					still fresh when it hits. Saturdays and late evenings are slowest.
+				</p>
+				<p className="mt-1 text-xs text-slate-500">
+					From 2025–26 studies by{" "}
+					<a
+						className="underline underline-offset-2 hover:text-slate-950"
+						href="https://buffer.com/resources/best-time-to-post-on-twitter-x/"
+						rel="noreferrer"
+						target="_blank"
+					>
+						Buffer
+					</a>
+					,{" "}
+					<a
+						className="underline underline-offset-2 hover:text-slate-950"
+						href="https://blog.hootsuite.com/best-time-to-post-on-social-media/"
+						rel="noreferrer"
+						target="_blank"
+					>
+						Hootsuite
+					</a>
+					, and{" "}
+					<a
+						className="underline underline-offset-2 hover:text-slate-950"
+						href="https://sproutsocial.com/insights/best-times-to-post-on-twitter/"
+						rel="noreferrer"
+						target="_blank"
+					>
+						Sprout Social
+					</a>
+					. Your own analytics beat any average.
+				</p>
+			</aside>
 			{actionError && (
 				<p className="mt-4 text-sm text-red-700 dark:text-red-300" role="alert">
 					{actionError}
