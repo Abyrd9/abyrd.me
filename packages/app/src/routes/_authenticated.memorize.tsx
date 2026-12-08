@@ -56,7 +56,7 @@ const MemorizePage = () => {
 		}
 	};
 	return (
-		<section className="flex flex-1 flex-col py-8 sm:py-10">
+		<section className="memorize flex flex-1 flex-col py-8 sm:py-10">
 			{/* While practicing, the verse comes first; the page title steps aside. */}
 			<div
 				className={
@@ -129,7 +129,7 @@ const MemorizePage = () => {
 									key={deck.id}
 									to="/memorize"
 									search={{ deck: deck.id }}
-									className="flex min-h-20 items-center justify-between gap-5 border-b border-slate-200 py-5 no-underline hover:bg-slate-50"
+									className="flex min-h-20 items-center justify-between gap-5 border-b border-slate-200 px-4 py-5 no-underline transition-colors hover:bg-slate-50 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-slate-500 motion-reduce:transition-none dark:hover:bg-white/5"
 								>
 									<div className="min-w-0">
 										<h2 className="break-words font-book text-2xl text-slate-950">

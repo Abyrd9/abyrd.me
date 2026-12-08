@@ -195,19 +195,19 @@ export const MemoryCardRow = ({
 				</h3>
 				<div className="flex flex-wrap gap-1">
 					<Button
-						className="min-h-11 bg-transparent"
+						className="min-h-11 bg-transparent! hover:bg-slate-100! dark:hover:bg-white/10!"
 						onClick={() => setEditing(!editing)}
 					>
 						Edit hint
 					</Button>
 					<Button
-						className="min-h-11 bg-transparent"
+						className="min-h-11 bg-transparent! hover:bg-slate-100! dark:hover:bg-white/10!"
 						onClick={() => onSave({ action: "refetchCard", id: card.id })}
 					>
 						Refetch
 					</Button>
 					<Button
-						className="min-h-11 bg-transparent"
+						className="min-h-11 bg-transparent! hover:bg-slate-100! dark:hover:bg-white/10!"
 						onClick={() => {
 							if (confirm(`Delete ${card.reference} from this deck?`))
 								void onSave({ action: "deleteCard", id: card.id });

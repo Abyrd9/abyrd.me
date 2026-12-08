@@ -136,6 +136,20 @@ html.dark .memory-mode-selected {
 	background-color: #404040;
 }
 
+/* The app maps slate-500/600/700 to one light grey in dark mode, which
+ * flattens Memorize's secondary text. Restore a three-step hierarchy here. */
+html.dark .memorize .text-slate-700 {
+	color: #d4d4d4;
+}
+
+html.dark .memorize .text-slate-600 {
+	color: #a3a3a3;
+}
+
+html.dark .memorize .text-slate-500 {
+	color: #8a8a8a;
+}
+
 .study-visual-edge {
 	stroke: #94a3b8;
 	stroke-width: 2;
