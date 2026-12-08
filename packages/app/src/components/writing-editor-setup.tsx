@@ -38,6 +38,7 @@ import {
 	EpigraphNode,
 	markdownShortcuts,
 	PageBreakNode,
+	registerBreakArrows,
 	registerVerseLines,
 	SceneBreakNode,
 	VerseNode,
@@ -105,6 +106,7 @@ export const createWritingExtension = (
 		register: (editor) =>
 			mergeRegister(
 				registerVerseLines(editor),
+				registerBreakArrows(editor),
 				editor.registerCommand(
 					KEY_TAB_COMMAND,
 					(event) => {

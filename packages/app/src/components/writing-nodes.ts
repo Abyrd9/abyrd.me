@@ -1,6 +1,7 @@
 // Custom blocks for the writing editor, plus the Markdown shortcuts that
 // create them. Epigraph, verse, and callout reuse QuoteNode's editing behavior
 // and differ only in how they look; the breaks are empty blocks.
+
 import type {
 	ElementTransformer,
 	MultilineElementTransformer,
@@ -24,15 +25,24 @@ import {
 	UNORDERED_LIST,
 } from "@lexical/markdown";
 import { $createHeadingNode, HeadingNode, QuoteNode } from "@lexical/rich-text";
+import { mergeRegister } from "@lexical/utils";
 import {
 	$create,
 	$createParagraphNode,
+	$getNearestNodeFromDOMNode,
 	$getSelection,
+	$isElementNode,
 	$isLineBreakNode,
+	$isNodeSelection,
 	$isRangeSelection,
+	CLICK_COMMAND,
 	COMMAND_PRIORITY_LOW,
 	DecoratorNode,
 	type EditorConfig,
+	KEY_ARROW_DOWN_COMMAND,
+	KEY_ARROW_LEFT_COMMAND,
+	KEY_ARROW_RIGHT_COMMAND,
+	KEY_ARROW_UP_COMMAND,
 	KEY_ENTER_COMMAND,
 	type LexicalEditor,
 	type LexicalNode,
@@ -100,6 +110,12 @@ export class SceneBreakNode extends DecoratorNode<null> {
 		return "\n\n";
 	}
 
+	// Arrow keys step over breaks (see registerBreakArrows) rather than
+	// selecting them; a selected break sends the next arrow to the top.
+	isKeyboardSelectable() {
+		return false;
+	}
+
 	decorate() {
 		return null;
 	}
@@ -129,6 +145,12 @@ export class PageBreakNode extends DecoratorNode<null> {
 		return "\n\n";
 	}
 
+	// Arrow keys step over breaks (see registerBreakArrows) rather than
+	// selecting them; a selected break sends the next arrow to the top.
+	isKeyboardSelectable() {
+		return false;
+	}
+
 	decorate() {
 		return null;
 	}
@@ -148,6 +170,77 @@ export const $isCalloutNode = (node: LexicalNode | null | undefined) =>
 	node instanceof CalloutNode;
 export const $isSceneBreakNode = (node: LexicalNode | null | undefined) =>
 	node instanceof SceneBreakNode;
+
+const isBreak = (node: LexicalNode | null | undefined) =>
+	node instanceof SceneBreakNode || node instanceof PageBreakNode;
+
+/**
+ * Moves the cursor past a scene or page break. Browsers can't put a caret
+ * inside these blocks, and once one is selected as a whole, the next arrow key
+ * sends the caret to the top of the document.
+ */
+export const registerBreakArrows = (editor: LexicalEditor) => {
+	const moveFrom = (node: LexicalNode, forward: boolean) => {
+		let target = forward ? node.getNextSibling() : node.getPreviousSibling();
+		while (isBreak(target))
+			target = forward
+				? target?.getNextSibling()
+				: target?.getPreviousSibling();
+		if ($isElementNode(target)) {
+			if (forward) target.selectStart();
+			else target.selectEnd();
+			return;
+		}
+		const paragraph = $createParagraphNode();
+		if (forward) node.insertAfter(paragraph);
+		else node.insertBefore(paragraph);
+		paragraph.select();
+	};
+	const step = (forward: boolean) => (event: KeyboardEvent | null) => {
+		const selection = $getSelection();
+		if (!$isNodeSelection(selection)) return false;
+		const [node] = selection.getNodes();
+		if (!isBreak(node)) return false;
+		event?.preventDefault();
+		moveFrom(node, forward);
+		return true;
+	};
+	return mergeRegister(
+		// A click on a break lands the caret just after it.
+		editor.registerCommand(
+			CLICK_COMMAND,
+			(event) => {
+				if (!(event.target instanceof HTMLElement)) return false;
+				const node = $getNearestNodeFromDOMNode(event.target);
+				if (!node || !isBreak(node)) return false;
+				event.preventDefault();
+				moveFrom(node, true);
+				return true;
+			},
+			COMMAND_PRIORITY_LOW,
+		),
+		editor.registerCommand(
+			KEY_ARROW_DOWN_COMMAND,
+			step(true),
+			COMMAND_PRIORITY_LOW,
+		),
+		editor.registerCommand(
+			KEY_ARROW_RIGHT_COMMAND,
+			step(true),
+			COMMAND_PRIORITY_LOW,
+		),
+		editor.registerCommand(
+			KEY_ARROW_UP_COMMAND,
+			step(false),
+			COMMAND_PRIORITY_LOW,
+		),
+		editor.registerCommand(
+			KEY_ARROW_LEFT_COMMAND,
+			step(false),
+			COMMAND_PRIORITY_LOW,
+		),
+	);
+};
 
 /** Keeps line breaks inside verse; a second Enter on an empty line exits. */
 export const registerVerseLines = (editor: LexicalEditor) =>
