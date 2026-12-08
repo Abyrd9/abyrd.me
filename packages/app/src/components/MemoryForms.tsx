@@ -5,6 +5,7 @@ import {
 	type MemoryDeck,
 	previewMemoryVerse,
 } from "#/server/memory-functions";
+import { MemoryContext } from "./MemoryContext";
 import { Button } from "./primitives/button";
 
 export type MemoryChange = (
@@ -217,9 +218,11 @@ export const MemoryCardRow = ({
 					</Button>
 				</div>
 			</div>
+			<MemoryContext verses={card.context?.before} />
 			<p className="mt-3 font-book text-xl leading-relaxed text-slate-950">
 				{card.text}
 			</p>
+			<MemoryContext verses={card.context?.after} />
 			{!editing && card.hint && (
 				<p className="mt-3 text-sm text-slate-600">Hint: {card.hint}</p>
 			)}

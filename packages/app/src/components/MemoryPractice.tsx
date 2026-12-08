@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import type { MemoryCard } from "#/server/memory-functions";
+import { MemoryContext } from "./MemoryContext";
 import { memoryHints } from "./memory-hints";
 import { memoryFirstLetter, splitMemoryWords } from "./memory-words";
 import { Button } from "./primitives/button";
@@ -192,6 +193,9 @@ const PracticeCard = ({
 					{card.reference}
 				</h2>
 				<p className="mt-2 text-sm text-slate-500">NET</p>
+				{(mode !== "flashcards" || shown) && (
+					<MemoryContext verses={card.context?.before} />
+				)}
 				{mode === "flashcards" && (
 					<>
 						{!shown && (
@@ -216,6 +220,7 @@ const PracticeCard = ({
 								</p>
 							)}
 						</div>
+						{shown && <MemoryContext verses={card.context?.after} />}
 						<div className="mt-8 flex flex-wrap gap-2">
 							{!shown ? (
 								<>
@@ -264,18 +269,22 @@ const PracticeCard = ({
 							aria-hidden="true"
 						>
 							{words.map((word, i) => (
-								<span
+								<button
+									type="button"
+									tabIndex={-1}
+									onClick={() => setCount(Math.max(count, i + 1))}
 									// biome-ignore lint/suspicious/noArrayIndexKey: Words never reorder within this keyed card.
 									key={`${i}-${word}`}
-									className={`inline-block motion-safe:transition-[filter] motion-safe:duration-150 ${i >= count ? "select-none blur-[6px]" : ""}`}
+									className={`inline-block cursor-pointer motion-safe:transition-[filter] motion-safe:duration-150 ${i >= count ? "memory-hidden-word select-none blur-[6px]" : ""}`}
 								>
 									{word}&nbsp;
-								</span>
+								</button>
 							))}
 						</p>
 						<p className="sr-only" aria-live="polite" aria-atomic="true">
 							{words.slice(0, count).join(" ") || "No words revealed."}
 						</p>
+						<MemoryContext verses={card.context?.after} />
 						<p className="mt-4 text-sm text-slate-500">
 							{count} of {words.length} words revealed
 						</p>
@@ -330,6 +339,7 @@ const PracticeCard = ({
 								</button>
 							))}
 						</div>
+						<MemoryContext verses={card.context?.after} />
 						<div className="mt-6 flex flex-wrap gap-2">
 							<Button
 								className="min-h-11"

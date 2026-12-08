@@ -237,6 +237,11 @@ export const memoryDecks = sqliteTable("memory_decks", {
 	description: text("description").notNull().default(""),
 });
 
+export type MemoryContext = {
+	before: { verse: number; text: string }[];
+	after: { verse: number; text: string }[];
+};
+
 export const memoryCards = sqliteTable(
 	"memory_cards",
 	{
@@ -251,6 +256,7 @@ export const memoryCards = sqliteTable(
 			.notNull()
 			.default("NET"),
 		hint: text("hint"),
+		context: text("context", { mode: "json" }).$type<MemoryContext>(),
 	},
 	(table) => [index("memory_cards_deck_id_idx").on(table.deckId)],
 );

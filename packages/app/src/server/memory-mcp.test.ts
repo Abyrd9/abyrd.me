@@ -74,7 +74,7 @@ test("MCP manages NET-only memory decks and cards, rejecting missing passages an
 			})
 		).value;
 		expect(second.position).toBe(1);
-		expect(String(net.mock.calls[1]?.[0])).toBe(
+		expect(String(net.mock.calls[2]?.[0])).toBe(
 			"https://labs.bible.org/api/?passage=Genesis+1%3A27-28&type=json",
 		);
 		expect((await call("list_memory_decks", {})).value).toMatchObject([
@@ -85,6 +85,66 @@ test("MCP manages NET-only memory decks and cards, rejecting missing passages an
 				cards: [{ id: first.value.id }, { id: second.id }],
 			},
 		]);
+		net.mockImplementation(async (input: Parameters<typeof fetch>[0]) => {
+			const passage = new URL(String(input)).searchParams.get("passage");
+			if (passage === "Ephesians 5:21")
+				return Response.json([
+					{
+						bookname: "Ephesians",
+						chapter: "5",
+						verse: "21",
+						text: "Refreshed <b>verse</b>.",
+					},
+				]);
+			return Response.json(
+				[19, 20, 21, 22, 23, 24].map((verse) => ({
+					bookname: "Ephesians",
+					chapter: "5",
+					verse: String(verse),
+					text: `Verse &amp; ${verse}`,
+				})),
+			);
+		});
+		expect(
+			await call("refetch_memory_card", { id: first.value.id }),
+		).toMatchObject({
+			isError: false,
+			value: {
+				text: "Refreshed verse.",
+				context: {
+					before: [
+						{ verse: 19, text: "Verse & 19" },
+						{ verse: 20, text: "Verse & 20" },
+					],
+					after: [
+						{ verse: 22, text: "Verse & 22" },
+						{ verse: 23, text: "Verse & 23" },
+					],
+				},
+			},
+		});
+		expect((await call("refetch_memory_card", { id: 999999 })).isError).toBe(
+			true,
+		);
+		net.mockImplementation(async (input: Parameters<typeof fetch>[0]) => {
+			const passage = new URL(String(input)).searchParams.get("passage");
+			if (passage === "Ephesians 5:21")
+				return Response.json([
+					{
+						bookname: "Ephesians",
+						chapter: "5",
+						verse: "21",
+						text: "Still saved.",
+					},
+				]);
+			throw new Error("context unavailable");
+		});
+		expect(
+			await call("refetch_memory_card", { id: first.value.id }),
+		).toMatchObject({
+			isError: false,
+			value: { text: "Still saved.", context: null },
+		});
 		net.mockResolvedValue(Response.json([]));
 		expect(
 			await call("add_memory_card", {

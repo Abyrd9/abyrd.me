@@ -109,6 +109,12 @@ button {
 	font: inherit;
 }
 
+@media (hover: hover) {
+	.memory-hidden-word:hover {
+		filter: none;
+	}
+}
+
 .memory-field::placeholder {
 	color: #64748b;
 }

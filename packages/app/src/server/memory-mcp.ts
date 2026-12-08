@@ -10,6 +10,7 @@ import {
 	memoryCardFields,
 	memoryDeckFields,
 	memoryId,
+	refetchMemoryCard,
 } from "./memory-decks";
 
 const json = (value: unknown, isError = false) => ({
@@ -26,6 +27,23 @@ export const registerMemoryTools = (
 	server: McpServer,
 	db: AppDatabaseClient,
 ) => {
+	server.registerTool(
+		"refetch_memory_card",
+		{
+			description: "Refresh a card's NET text and surrounding verses.",
+			inputSchema: z.object({ id: memoryId }),
+		},
+		async ({ id }) => {
+			try {
+				return json(await refetchMemoryCard(db, id));
+			} catch (error) {
+				return json(
+					error instanceof Error ? error.message : "Couldn't refresh the card.",
+					true,
+				);
+			}
+		},
+	);
 	server.registerTool(
 		"list_memory_decks",
 		{

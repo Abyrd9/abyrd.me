@@ -12,6 +12,7 @@ import {
 	memoryCardFields,
 	memoryDeckFields,
 	memoryId,
+	refetchMemoryCard,
 } from "./memory-decks";
 import { runSignedIn } from "./signed-in";
 
@@ -97,17 +98,7 @@ export const changeMemoryDeck = createServerFn({ method: "POST" })
 							throw new Error("Card not found.");
 						break;
 					case "refetchCard": {
-						const card = db
-							.select()
-							.from(memoryCards)
-							.where(eq(memoryCards.id, data.id))
-							.get();
-						if (!card) throw new Error("Card not found.");
-						const text = await fetchNetVerse(card.reference);
-						db.update(memoryCards)
-							.set({ text })
-							.where(eq(memoryCards.id, data.id))
-							.run();
+						await refetchMemoryCard(db, data.id);
 					}
 				}
 				return { error: null };
