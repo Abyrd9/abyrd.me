@@ -21,6 +21,7 @@ import {
 	setKindleBookArchived,
 } from "./kindle";
 import { applyKindlePersonalEdit, personalEditSchema } from "./kindle-personal";
+import { registerMemoryTools } from "./memory-mcp";
 import {
 	createQuote,
 	deleteQuote,
@@ -288,6 +289,7 @@ export async function handleKindleMcp(request: Request) {
 		},
 	);
 	registerWritingTools(server, client);
+	registerMemoryTools(server, client);
 	const transport = new WebStandardStreamableHTTPServerTransport({
 		sessionIdGenerator: undefined,
 		enableJsonResponse: true,

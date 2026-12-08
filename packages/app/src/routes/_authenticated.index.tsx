@@ -15,6 +15,11 @@ function Home() {
 			</p>
 			<div className="mt-10 border-t border-slate-200">
 				<AppCard
+					description="Memorize Bible verses with hints, word-by-word reveals, and first letters."
+					label="Memorize"
+					to="/memorize"
+				/>
+				<AppCard
 					description="Search Kindle highlights, keep your notes, and archive the ones you do not need."
 					label="Kindle"
 					to="/kindle"
@@ -66,6 +71,7 @@ function AppCard({
 		| "/dictionary"
 		| "/kindle"
 		| "/media"
+		| "/memorize"
 		| "/quotes"
 		| "/x-drafts"
 		| "/writing";

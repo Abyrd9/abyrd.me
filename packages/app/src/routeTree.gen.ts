@@ -18,6 +18,7 @@ import { Route as AuthenticatedBradburyRouteImport } from './routes/_authenticat
 import { Route as AuthenticatedDictionaryRouteImport } from './routes/_authenticated.dictionary'
 import { Route as AuthenticatedKindleRouteImport } from './routes/_authenticated.kindle'
 import { Route as AuthenticatedMediaRouteImport } from './routes/_authenticated.media'
+import { Route as AuthenticatedMemorizeRouteImport } from './routes/_authenticated.memorize'
 import { Route as AuthenticatedQuotesRouteImport } from './routes/_authenticated.quotes'
 import { Route as AuthenticatedWritingRouteImport } from './routes/_authenticated.writing'
 import { Route as AuthenticatedXDraftsRouteImport } from './routes/_authenticated.x-drafts'
@@ -72,6 +73,11 @@ const AuthenticatedKindleRoute = AuthenticatedKindleRouteImport.update({
 const AuthenticatedMediaRoute = AuthenticatedMediaRouteImport.update({
   id: '/media',
   path: '/media',
+  getParentRoute: () => AuthenticatedRoute,
+} as any)
+const AuthenticatedMemorizeRoute = AuthenticatedMemorizeRouteImport.update({
+  id: '/memorize',
+  path: '/memorize',
   getParentRoute: () => AuthenticatedRoute,
 } as any)
 const AuthenticatedQuotesRoute = AuthenticatedQuotesRouteImport.update({
@@ -148,6 +154,7 @@ export interface FileRoutesByFullPath {
   '/dictionary': typeof AuthenticatedDictionaryRoute
   '/kindle': typeof AuthenticatedKindleRouteWithChildren
   '/media': typeof AuthenticatedMediaRoute
+  '/memorize': typeof AuthenticatedMemorizeRoute
   '/quotes': typeof AuthenticatedQuotesRoute
   '/writing': typeof AuthenticatedWritingRoute
   '/x-drafts': typeof AuthenticatedXDraftsRoute
@@ -168,6 +175,7 @@ export interface FileRoutesByTo {
   '/bradbury': typeof AuthenticatedBradburyRoute
   '/dictionary': typeof AuthenticatedDictionaryRoute
   '/media': typeof AuthenticatedMediaRoute
+  '/memorize': typeof AuthenticatedMemorizeRoute
   '/quotes': typeof AuthenticatedQuotesRoute
   '/writing': typeof AuthenticatedWritingRoute
   '/x-drafts': typeof AuthenticatedXDraftsRoute
@@ -191,6 +199,7 @@ export interface FileRoutesById {
   '/_authenticated/dictionary': typeof AuthenticatedDictionaryRoute
   '/_authenticated/kindle': typeof AuthenticatedKindleRouteWithChildren
   '/_authenticated/media': typeof AuthenticatedMediaRoute
+  '/_authenticated/memorize': typeof AuthenticatedMemorizeRoute
   '/_authenticated/quotes': typeof AuthenticatedQuotesRoute
   '/_authenticated/writing': typeof AuthenticatedWritingRoute
   '/_authenticated/x-drafts': typeof AuthenticatedXDraftsRoute
@@ -215,6 +224,7 @@ export interface FileRouteTypes {
     | '/dictionary'
     | '/kindle'
     | '/media'
+    | '/memorize'
     | '/quotes'
     | '/writing'
     | '/x-drafts'
@@ -235,6 +245,7 @@ export interface FileRouteTypes {
     | '/bradbury'
     | '/dictionary'
     | '/media'
+    | '/memorize'
     | '/quotes'
     | '/writing'
     | '/x-drafts'
@@ -257,6 +268,7 @@ export interface FileRouteTypes {
     | '/_authenticated/dictionary'
     | '/_authenticated/kindle'
     | '/_authenticated/media'
+    | '/_authenticated/memorize'
     | '/_authenticated/quotes'
     | '/_authenticated/writing'
     | '/_authenticated/x-drafts'
@@ -344,6 +356,13 @@ declare module '@tanstack/react-router' {
       path: '/media'
       fullPath: '/media'
       preLoaderRoute: typeof AuthenticatedMediaRouteImport
+      parentRoute: typeof AuthenticatedRoute
+    }
+    '/_authenticated/memorize': {
+      id: '/_authenticated/memorize'
+      path: '/memorize'
+      fullPath: '/memorize'
+      preLoaderRoute: typeof AuthenticatedMemorizeRouteImport
       parentRoute: typeof AuthenticatedRoute
     }
     '/_authenticated/quotes': {
@@ -456,6 +475,7 @@ interface AuthenticatedRouteChildren {
   AuthenticatedDictionaryRoute: typeof AuthenticatedDictionaryRoute
   AuthenticatedKindleRoute: typeof AuthenticatedKindleRouteWithChildren
   AuthenticatedMediaRoute: typeof AuthenticatedMediaRoute
+  AuthenticatedMemorizeRoute: typeof AuthenticatedMemorizeRoute
   AuthenticatedQuotesRoute: typeof AuthenticatedQuotesRoute
   AuthenticatedWritingRoute: typeof AuthenticatedWritingRoute
   AuthenticatedXDraftsRoute: typeof AuthenticatedXDraftsRoute
@@ -468,6 +488,7 @@ const AuthenticatedRouteChildren: AuthenticatedRouteChildren = {
   AuthenticatedDictionaryRoute: AuthenticatedDictionaryRoute,
   AuthenticatedKindleRoute: AuthenticatedKindleRouteWithChildren,
   AuthenticatedMediaRoute: AuthenticatedMediaRoute,
+  AuthenticatedMemorizeRoute: AuthenticatedMemorizeRoute,
   AuthenticatedQuotesRoute: AuthenticatedQuotesRoute,
   AuthenticatedWritingRoute: AuthenticatedWritingRoute,
   AuthenticatedXDraftsRoute: AuthenticatedXDraftsRoute,

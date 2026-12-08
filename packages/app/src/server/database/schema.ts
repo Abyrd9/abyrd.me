@@ -231,6 +231,30 @@ export const dictionaryWords = sqliteTable("dictionary_words", {
 	createdAt: integer("created_at").notNull(),
 });
 
+export const memoryDecks = sqliteTable("memory_decks", {
+	id: integer("id").primaryKey({ autoIncrement: true }),
+	title: text("title").notNull(),
+	description: text("description").notNull().default(""),
+});
+
+export const memoryCards = sqliteTable(
+	"memory_cards",
+	{
+		id: integer("id").primaryKey({ autoIncrement: true }),
+		deckId: integer("deck_id")
+			.notNull()
+			.references(() => memoryDecks.id, { onDelete: "cascade" }),
+		position: integer("position").notNull(),
+		reference: text("reference").notNull(),
+		text: text("text").notNull(),
+		translation: text("translation", { enum: ["NET"] })
+			.notNull()
+			.default("NET"),
+		hint: text("hint"),
+	},
+	(table) => [index("memory_cards_deck_id_idx").on(table.deckId)],
+);
+
 export const vocabularyEntries = sqliteTable("vocabulary_entries", {
 	word: text("word").primaryKey(),
 	definition: text("definition").notNull(),
