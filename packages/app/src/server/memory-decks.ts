@@ -61,52 +61,59 @@ export const fetchNetVerse = async (reference: string) => {
 	return cleanNetResponse(input);
 };
 
+const netRow = z.object({
+	bookname: z.string(),
+	chapter: z.string(),
+	verse: z.string(),
+	text: z.string(),
+});
+
+/**
+ * Up to two verses on each side of a reference, within its chapter. Each verse
+ * is requested on its own: the NET API answers a verse past the chapter's end
+ * with verse 1, and truncates ranges that run past it, so only an exact
+ * chapter-and-verse match counts. Book names aren't compared because NET
+ * renames some ("Psalm" comes back as "Psalms").
+ */
 export const fetchMemoryContext = async (reference: string) => {
 	const range = parseMemoryReference(reference);
 	if (!range) return null;
-	try {
+	const fetchVerse = async (verse: number) => {
 		const url = new URL("https://labs.bible.org/api/");
-		url.searchParams.set(
-			"passage",
-			`${range.book} ${range.chapter}:${Math.max(1, range.start - 2)}-${range.end + 2}`,
-		);
+		url.searchParams.set("passage", `${range.book} ${range.chapter}:${verse}`);
 		url.searchParams.set("type", "json");
 		const response = await fetch(url, { signal: AbortSignal.timeout(3000) });
-		if (!response.ok) return null;
-		const rows = z
-			.array(
-				z.object({
-					bookname: z.string(),
-					chapter: z.string(),
-					verse: z.string(),
-					text: z.string(),
-				}),
-			)
-			.parse(await response.json());
-		const surrounding = rows
-			.filter(
+		if (!response.ok) throw new Error(`NET returned ${response.status}`);
+		const text = await response.text();
+		if (!text.trim()) return null;
+		const row = z
+			.array(netRow)
+			.parse(JSON.parse(text))
+			.find(
 				(row) =>
-					row.bookname.toLowerCase() === range.book.toLowerCase() &&
-					Number(row.chapter) === range.chapter &&
-					Number.isInteger(Number(row.verse)),
-			)
-			.map((row) => ({
-				verse: Number(row.verse),
-				text: cleanNetResponse([row]),
-			}));
+					Number(row.chapter) === range.chapter && Number(row.verse) === verse,
+			);
+		return row ? { verse, text: cleanNetResponse([row]) } : null;
+	};
+	const isVerse = <T>(row: T | null): row is T => row !== null;
+	try {
+		const before = [range.start - 2, range.start - 1].filter(
+			(verse) => verse >= 1,
+		);
+		const after = [range.end + 1, range.end + 2];
+		const [beforeRows, afterRows] = await Promise.all([
+			Promise.all(before.map(fetchVerse)),
+			Promise.all(after.map(fetchVerse)),
+		]);
 		return {
-			before: surrounding
-				.filter(
-					(row) =>
-						row.verse >= Math.max(1, range.start - 2) &&
-						row.verse < range.start,
+			before: beforeRows.filter(isVerse),
+			// Stop at the first missing verse: that's the end of the chapter.
+			after: afterRows
+				.slice(
+					0,
+					afterRows.indexOf(null) === -1 ? undefined : afterRows.indexOf(null),
 				)
-				.sort((a, b) => a.verse - b.verse)
-				.slice(-2),
-			after: surrounding
-				.filter((row) => row.verse > range.end && row.verse <= range.end + 2)
-				.sort((a, b) => a.verse - b.verse)
-				.slice(0, 2),
+				.filter(isVerse),
 		};
 	} catch {
 		return null;

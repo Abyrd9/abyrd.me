@@ -74,7 +74,7 @@ test("MCP manages NET-only memory decks and cards, rejecting missing passages an
 			})
 		).value;
 		expect(second.position).toBe(1);
-		expect(String(net.mock.calls[2]?.[0])).toBe(
+		expect(net.mock.calls.map((call: unknown[]) => String(call[0]))).toContain(
 			"https://labs.bible.org/api/?passage=Genesis+1%3A27-28&type=json",
 		);
 		expect((await call("list_memory_decks", {})).value).toMatchObject([
