@@ -7,7 +7,7 @@ import { Button } from "./primitives/button";
 
 export type MemoryMode = "flashcards" | "unblur" | "letters";
 
-/** The one main action in each practice state. Matches X Drafts' Copy button. */
+/** The one main action in each practice state. */
 export const primaryButton =
 	"bg-slate-900! text-white! hover:bg-slate-700! dark:bg-slate-100! dark:text-slate-950! dark:hover:bg-white!";
 
