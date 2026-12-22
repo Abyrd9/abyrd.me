@@ -7,6 +7,7 @@ import { useLexicalComposerContext } from "@lexical/react/LexicalComposerContext
 import { $createRangeSelection, $setSelection } from "lexical";
 import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
+import { $createFootnoteNode } from "#/components/WritingFootnotes";
 import {
 	$readBlocks,
 	type Block,
@@ -213,7 +214,18 @@ export const ChapterSuggestions = ({
 			selection.anchor.set(item.anchor.key, item.anchor.offset, "text");
 			selection.focus.set(item.focus.key, item.focus.offset, "text");
 			$setSelection(selection);
-			selection.insertText(replacement);
+			// ^[note] in a suggestion becomes a real footnote, as in chapter Markdown.
+			const parts = replacement.split(/\^\[((?:\\.|[^\]\\])*)\]/);
+			parts.forEach((part, i) => {
+				if (i % 2 === 0) {
+					if (part) selection.insertText(part);
+					return;
+				}
+				selection.insertNodes([
+					$createFootnoteNode().setNote(part.replace(/\\(.)/g, "$1")),
+				]);
+			});
+			if (!replacement) selection.insertText("");
 		});
 		onResolve(item.suggestion.id, { status: "accepted", index });
 	};

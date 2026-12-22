@@ -378,7 +378,7 @@ export const registerWritingTools = (
 		"suggest_edit",
 		{
 			description:
-				"Change existing chapter text by proposing an edit. The writer sees the passage in red with alternatives beside it and accepts one or declines. Copy passage exactly from read_chapter as plain text (strip Markdown markers); it must match exactly once and sit within one paragraph. Each alternative is plain text, not Markdown, and may be empty to suggest deletion. Offer several alternatives when there are genuinely different options. Keep passages as short as makes the change clear: a phrase or sentence, not a whole paragraph unless rewriting the paragraph.",
+				"Change existing chapter text by proposing an edit. The writer sees the passage in red with alternatives beside it and accepts one or declines. Copy passage exactly from read_chapter as plain text (strip Markdown markers); it must match exactly once and sit within one paragraph. Each alternative is plain text, not Markdown, except that ^[note text] becomes a footnote when accepted. An alternative may be empty to suggest deletion. Offer several alternatives when there are genuinely different options. Keep passages as short as makes the change clear: a phrase or sentence, not a whole paragraph unless rewriting the paragraph.",
 			annotations: { readOnlyHint: false },
 			inputSchema: z.object({
 				chapterId: id,
