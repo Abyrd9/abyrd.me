@@ -7,6 +7,7 @@ import {
 	sqliteTable,
 	text,
 } from "drizzle-orm/sqlite-core";
+import type { ChapterMarketing } from "#/chapter-marketing";
 
 export const kindleBooks = sqliteTable("kindle_books", {
 	asin: text("asin").primaryKey(),
@@ -122,6 +123,10 @@ export const writingChapters = sqliteTable(
 		position: integer("position").notNull(),
 		/** Serialized Lexical editor state, or null for a chapter never typed in. */
 		content: text("content"),
+		marketing: text("marketing", { mode: "json" }).$type<{
+			revision: number;
+			marketing: ChapterMarketing;
+		}>(),
 		wordCount: integer("word_count").notNull().default(0),
 		createdAt: integer("created_at").notNull(),
 		updatedAt: integer("updated_at").notNull(),

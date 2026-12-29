@@ -5,6 +5,7 @@
 import type { McpServer } from "@modelcontextprotocol/server";
 import { z } from "zod";
 import { pageSizeIds } from "#/writing-page-sizes";
+import { registerChapterMarketingTools } from "./chapter-marketing-mcp";
 import type { AppDatabaseClient } from "./database/service";
 import {
 	contentWordCount,
@@ -144,6 +145,7 @@ export const registerWritingTools = (
 	server: McpServer,
 	db: AppDatabaseClient,
 ) => {
+	registerChapterMarketingTools(server, db);
 	registerProjectTools(server, db);
 	server.registerTool(
 		"list_writings",

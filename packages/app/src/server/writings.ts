@@ -26,6 +26,18 @@ import { replaceNoteLinks } from "./note-links";
 
 const PREVIEW_CHARACTERS = 600;
 
+// Marketing has its own read path and can contain long launch drafts.
+const chapterFields = {
+	id: writingChapters.id,
+	writingId: writingChapters.writingId,
+	title: writingChapters.title,
+	position: writingChapters.position,
+	content: writingChapters.content,
+	wordCount: writingChapters.wordCount,
+	createdAt: writingChapters.createdAt,
+	updatedAt: writingChapters.updatedAt,
+};
+
 /**
  * A fingerprint of saved text. Editors send back the one they started from,
  * so a save can't silently overwrite text changed elsewhere, like by an agent.
@@ -124,7 +136,7 @@ export function loadWriting(db: AppDatabaseClient, id: number) {
 	if (!writing) return null;
 
 	const chapters = db
-		.select()
+		.select(chapterFields)
 		.from(writingChapters)
 		.where(eq(writingChapters.writingId, id))
 		.orderBy(asc(writingChapters.position), asc(writingChapters.id))
@@ -197,7 +209,7 @@ export function loadRevisions(db: AppDatabaseClient, writingId: number) {
 /** One chapter with its text, for reloading it after a change elsewhere. */
 export function loadChapter(db: AppDatabaseClient, id: number) {
 	const chapter = db
-		.select()
+		.select(chapterFields)
 		.from(writingChapters)
 		.where(eq(writingChapters.id, id))
 		.get();
@@ -298,7 +310,7 @@ export function createChapter(
 				createdAt: now,
 				updatedAt: now,
 			})
-			.returning()
+			.returning(chapterFields)
 			.get();
 		touchWriting(tx, writingId, now);
 		return { ...chapter, revision: contentRevision(chapter.content) };

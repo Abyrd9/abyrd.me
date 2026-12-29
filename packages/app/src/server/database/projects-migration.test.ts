@@ -63,7 +63,7 @@ test("projects migration preserves nested notes, backlinks, trash, and retired I
 		const links = sqlite.query("SELECT * FROM note_links ORDER BY id").all();
 		const trash = sqlite.query("SELECT * FROM writing_trash ORDER BY id").all();
 		const chapters = sqlite
-			.query("SELECT * FROM writing_chapters ORDER BY id")
+			.query("SELECT *, NULL AS marketing FROM writing_chapters ORDER BY id")
 			.all();
 		migrate(db, { migrationsFolder: migrations });
 		expect(sqlite.query("PRAGMA foreign_keys").get()).toEqual({

@@ -1,5 +1,6 @@
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useEffect, useRef, useState } from "react";
+import { ChapterMarketingDialog } from "#/components/ChapterMarketing";
 import {
 	type ChapterSuggestion,
 	ChapterSuggestions,
@@ -357,6 +358,7 @@ function WritingEditor() {
 
 	// The Options menu closes on a click outside it or Escape, like other menus.
 	const optionsRef = useRef<HTMLDetailsElement>(null);
+	const [marketingOpen, setMarketingOpen] = useState(false);
 	useEffect(() => {
 		const close = (event: Event) => {
 			const menu = optionsRef.current;
@@ -551,6 +553,19 @@ function WritingEditor() {
 				["--side" as string]: "min(44vw, 40rem)",
 			}}
 		>
+			{marketingOpen && (
+				<ChapterMarketingDialog
+					key={chapter.id}
+					chapterId={chapter.id}
+					chapterTitle={
+						chapter.title || (isSingle ? writing.title : `Chapter ${index + 1}`)
+					}
+					onClose={() => {
+						setMarketingOpen(false);
+						optionsRef.current?.querySelector("summary")?.focus();
+					}}
+				/>
+			)}
 			<header
 				className={`fixed inset-x-0 top-0 z-40 grid grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-1 bg-stone-100/90 px-2 py-2 sm:grid-cols-[1fr_auto_1fr] sm:gap-2 sm:px-3 text-sm backdrop-blur transition-opacity duration-500 focus-within:opacity-100 dark:bg-[#0a0a0a]/90 motion-reduce:transition-none ${chromeVisible ? "opacity-100" : "pointer-events-none opacity-0"}`}
 			>
@@ -696,7 +711,7 @@ function WritingEditor() {
 										.closest("details")
 										?.removeAttribute("open");
 							}}
-							className="absolute right-0 mt-2 grid w-64 gap-1 rounded-xl border border-stone-200 bg-white p-2 shadow-lg dark:border-stone-800"
+							className="absolute right-0 mt-2 grid max-h-[calc(100dvh-4rem)] w-64 gap-1 overflow-y-auto rounded-xl border border-stone-200 bg-white p-2 shadow-lg dark:border-stone-800"
 						>
 							<ThemeMenuItem />
 							<div className="my-1 border-t border-stone-200 dark:border-stone-700" />
@@ -720,6 +735,14 @@ function WritingEditor() {
 									))}
 								</select>
 							</label>
+							<button
+								aria-haspopup="dialog"
+								className={`${quiet} text-left`}
+								onClick={() => setMarketingOpen(true)}
+								type="button"
+							>
+								Chapter details &amp; marketing
+							</button>
 							<button
 								className={`${quiet} text-left`}
 								onClick={() => void addChapter()}

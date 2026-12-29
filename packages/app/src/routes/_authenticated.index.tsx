@@ -35,11 +35,6 @@ function Home() {
 					to="/writing"
 				/>
 				<AppCard
-					description="Read one short story, one essay, one poem, and a short Bible passage each day."
-					label="Bradbury Challenge"
-					to="/bradbury"
-				/>
-				<AppCard
 					description="Save words and learn them through example sentences."
 					label="Dictionary"
 					to="/dictionary"
@@ -62,7 +57,6 @@ function AppCard({
 	readonly description: string;
 	readonly label: string;
 	readonly to:
-		| "/bradbury"
 		| "/dictionary"
 		| "/kindle"
 		| "/media"

@@ -14,7 +14,6 @@ import { Route as FocusRouteImport } from './routes/_focus'
 import { Route as HealthRouteImport } from './routes/health'
 import { Route as SignInRouteImport } from './routes/sign-in'
 import { Route as AuthenticatedIndexRouteImport } from './routes/_authenticated.index'
-import { Route as AuthenticatedBradburyRouteImport } from './routes/_authenticated.bradbury'
 import { Route as AuthenticatedDictionaryRouteImport } from './routes/_authenticated.dictionary'
 import { Route as AuthenticatedKindleRouteImport } from './routes/_authenticated.kindle'
 import { Route as AuthenticatedMediaRouteImport } from './routes/_authenticated.media'
@@ -52,11 +51,6 @@ const SignInRoute = SignInRouteImport.update({
 const AuthenticatedIndexRoute = AuthenticatedIndexRouteImport.update({
   id: '/',
   path: '/',
-  getParentRoute: () => AuthenticatedRoute,
-} as any)
-const AuthenticatedBradburyRoute = AuthenticatedBradburyRouteImport.update({
-  id: '/bradbury',
-  path: '/bradbury',
   getParentRoute: () => AuthenticatedRoute,
 } as any)
 const AuthenticatedDictionaryRoute = AuthenticatedDictionaryRouteImport.update({
@@ -144,7 +138,6 @@ export interface FileRoutesByFullPath {
   '/': typeof AuthenticatedIndexRoute
   '/health': typeof HealthRoute
   '/sign-in': typeof SignInRoute
-  '/bradbury': typeof AuthenticatedBradburyRoute
   '/dictionary': typeof AuthenticatedDictionaryRoute
   '/kindle': typeof AuthenticatedKindleRouteWithChildren
   '/media': typeof AuthenticatedMediaRoute
@@ -165,7 +158,6 @@ export interface FileRoutesByTo {
   '/': typeof AuthenticatedIndexRoute
   '/health': typeof HealthRoute
   '/sign-in': typeof SignInRoute
-  '/bradbury': typeof AuthenticatedBradburyRoute
   '/dictionary': typeof AuthenticatedDictionaryRoute
   '/media': typeof AuthenticatedMediaRoute
   '/memorize': typeof AuthenticatedMemorizeRoute
@@ -187,7 +179,6 @@ export interface FileRoutesById {
   '/_focus': typeof FocusRouteWithChildren
   '/health': typeof HealthRoute
   '/sign-in': typeof SignInRoute
-  '/_authenticated/bradbury': typeof AuthenticatedBradburyRoute
   '/_authenticated/dictionary': typeof AuthenticatedDictionaryRoute
   '/_authenticated/kindle': typeof AuthenticatedKindleRouteWithChildren
   '/_authenticated/media': typeof AuthenticatedMediaRoute
@@ -211,7 +202,6 @@ export interface FileRouteTypes {
     | '/'
     | '/health'
     | '/sign-in'
-    | '/bradbury'
     | '/dictionary'
     | '/kindle'
     | '/media'
@@ -232,7 +222,6 @@ export interface FileRouteTypes {
     | '/'
     | '/health'
     | '/sign-in'
-    | '/bradbury'
     | '/dictionary'
     | '/media'
     | '/memorize'
@@ -253,7 +242,6 @@ export interface FileRouteTypes {
     | '/_focus'
     | '/health'
     | '/sign-in'
-    | '/_authenticated/bradbury'
     | '/_authenticated/dictionary'
     | '/_authenticated/kindle'
     | '/_authenticated/media'
@@ -316,13 +304,6 @@ declare module '@tanstack/react-router' {
       path: '/'
       fullPath: '/'
       preLoaderRoute: typeof AuthenticatedIndexRouteImport
-      parentRoute: typeof AuthenticatedRoute
-    }
-    '/_authenticated/bradbury': {
-      id: '/_authenticated/bradbury'
-      path: '/bradbury'
-      fullPath: '/bradbury'
-      preLoaderRoute: typeof AuthenticatedBradburyRouteImport
       parentRoute: typeof AuthenticatedRoute
     }
     '/_authenticated/dictionary': {
@@ -452,7 +433,6 @@ const AuthenticatedKindleRouteWithChildren =
   AuthenticatedKindleRoute._addFileChildren(AuthenticatedKindleRouteChildren)
 
 interface AuthenticatedRouteChildren {
-  AuthenticatedBradburyRoute: typeof AuthenticatedBradburyRoute
   AuthenticatedDictionaryRoute: typeof AuthenticatedDictionaryRoute
   AuthenticatedKindleRoute: typeof AuthenticatedKindleRouteWithChildren
   AuthenticatedMediaRoute: typeof AuthenticatedMediaRoute
@@ -464,7 +444,6 @@ interface AuthenticatedRouteChildren {
 }
 
 const AuthenticatedRouteChildren: AuthenticatedRouteChildren = {
-  AuthenticatedBradburyRoute: AuthenticatedBradburyRoute,
   AuthenticatedDictionaryRoute: AuthenticatedDictionaryRoute,
   AuthenticatedKindleRoute: AuthenticatedKindleRouteWithChildren,
   AuthenticatedMediaRoute: AuthenticatedMediaRoute,

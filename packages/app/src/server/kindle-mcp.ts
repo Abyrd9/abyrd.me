@@ -30,6 +30,7 @@ import {
 	quoteInput,
 	updateQuote,
 } from "./quotes";
+import { MAX_IMAGE_BYTES } from "./writing-images";
 import { registerWritingTools } from "./writing-mcp";
 
 const textResult = (value: unknown) => ({
@@ -293,7 +294,8 @@ export async function handleKindleMcp(request: Request) {
 	const transport = new WebStandardStreamableHTTPServerTransport({
 		sessionIdGenerator: undefined,
 		enableJsonResponse: true,
-		maxRequestBodySize: 1024 * 1024,
+		// Allow one base64 image plus the JSON envelope and alt text.
+		maxRequestBodySize: 4 * Math.ceil(MAX_IMAGE_BYTES / 3) + 64 * 1024,
 	});
 	await server.connect(transport);
 	const response = await transport.handleRequest(request);
